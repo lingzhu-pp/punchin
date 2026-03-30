@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calendar Navigation Test</title>
+</head>
+<body>
+    <div id="test-results"></div>
+
+    <script>
+        // Test calendar navigation functionality
+        function testCalendarNavigation() {
+            const results = [];
+            let testsPassed = 0;
+            let testsFailed = 0;
+
+            function addResult(testName, passed, message = '') {
+                results.push({
+                    name: testName,
+                    passed: passed,
+                    message: message
+                });
+
+                if (passed) {
+                    testsPassed++;
+                } else {
+                    testsFailed++;
+                }
+            }
+
+            // Open the main application in iframe for testing
+            const iframe = document.createElement('iframe');
+            iframe.src = './index.html';
+            iframe.style.width = '100%';
+            iframe.style.height = '600px';
+            document.body.appendChild(iframe);
+
+            iframe.onload = function() {
+                const doc = iframe.contentDocument;
+                const win = iframe.contentWindow;
+
+                // Wait a moment for app to initialize
+                setTimeout(() => {
+                    try {
+                        // Test 1: Calendar tab should exist
+                        const calendarTab = doc.querySelector('.nav-btn[data-view="calendar"]');
+                        addResult('Calendar tab exists',
+                            calendarTab !== null,
+                            calendarTab ? 'Found calendar tab' : 'Calendar tab not found');
+
+                        // Test 2: Calendar tab should have correct text
+                        if (calendarTab) {
+                            const hasCorrectIcon = calendarTab.textContent.includes('📅') || calendarTab.textContent.includes('Calendar');
+                            addResult('Calendar tab has correct content',
+                                hasCorrectIcon,
+                                hasCorrectIcon ? 'Calendar tab has correct content' : 'Calendar tab missing icon or text');
+                        }
+
+                        // Test 3: Calendar view should exist
+                        const calendarView = doc.getElementById('calendar') || doc.getElementById('calendarView');
+                        addResult('Calendar view exists',
+                            calendarView !== null,
+                            calendarView ? 'Found calendar view element' : 'Calendar view element not found');
+
+                        // Test 4: Calendar view should initially be hidden
+                        if (calendarView) {
+                            const isHidden = !calendarView.classList.contains('active') ||
+                                            calendarView.style.display === 'none' ||
+                                            window.getComputedStyle(calendarView).display === 'none';
+                            addResult('Calendar view initially hidden',
+                                isHidden,
+                                isHidden ? 'Calendar view is properly hidden' : 'Calendar view should be hidden initially');
+                        }
+
+                        // Test 5: Test calendar tab click functionality
+                        if (calendarTab && calendarView && win.app) {
+                            // Click the calendar tab
+                            calendarTab.click();
+
+                            setTimeout(() => {
+                                // Check if calendar view is now active
+                                const isActive = calendarView.classList.contains('active');
+                                addResult('Calendar tab click shows view',
+                                    isActive,
+                                    isActive ? 'Calendar view activated on click' : 'Calendar view not activated');
+
+                                // Check if other views are hidden
+                                const dashboardView = doc.getElementById('dashboard');
+                                const eventsView = doc.getElementById('events');
+                                const analyticsView = doc.getElementById('analytics');
+
+                                const otherViewsHidden =
+                                    (!dashboardView || !dashboardView.classList.contains('active')) &&
+                                    (!eventsView || !eventsView.classList.contains('active')) &&
+                                    (!analyticsView || !analyticsView.classList.contains('active'));
+
+                                addResult('Other views hidden when calendar active',
+                                    otherViewsHidden,
+                                    otherViewsHidden ? 'Other views properly hidden' : 'Other views not properly hidden');
+
+                                // Test 6: Calendar structure should exist
+                                if (calendarView) {
+                                    const hasHeader = calendarView.querySelector('.calendar-header') ||
+                                                     calendarView.querySelector('[class*="header"]') ||
+                                                     calendarView.querySelector('h2') ||
+                                                     calendarView.innerHTML.includes('Calendar');
+                                    addResult('Calendar has header structure',
+                                        hasHeader,
+                                        hasHeader ? 'Calendar header found' : 'Calendar header missing');
+
+                                    const hasContainer = calendarView.querySelector('.calendar-container') ||
+                                                        calendarView.children.length > 0;
+                                    addResult('Calendar has container structure',
+                                        hasContainer,
+                                        hasContainer ? 'Calendar container found' : 'Calendar container missing');
+                                }
+
+                                // Test 7: Test keyboard shortcut (key '4')
+                                const keyEvent = new KeyboardEvent('keydown', { key: '4' });
+                                doc.dispatchEvent(keyEvent);
+
+                                setTimeout(() => {
+                                    const stillActive = calendarView.classList.contains('active');
+                                    addResult('Keyboard shortcut (4) works',
+                                        stillActive,
+                                        stillActive ? 'Keyboard shortcut working' : 'Keyboard shortcut not working');
+
+                                    displayResults();
+                                }, 200);
+                            }, 200);
+                        } else {
+                            displayResults();
+                        }
+
+                    } catch (error) {
+                        addResult('Test execution', false, 'Error during testing: ' + error.message);
+                        displayResults();
+                    }
+                }, 1000);
+            };
+
+            function displayResults() {
+                const resultsHtml = `
+                    <h2>Calendar Navigation Test Results</h2>
+                    <p><strong>Tests Passed:</strong> ${testsPassed}</p>
+                    <p><strong>Tests Failed:</strong> ${testsFailed}</p>
+                    <div style="margin-top: 20px;">
+                        ${results.map(result => `
+                            <div style="padding: 10px; margin: 5px 0; border-radius: 5px; ${result.passed ? 'background: #d4edda; border: 1px solid #c3e6cb;' : 'background: #f8d7da; border: 1px solid #f5c6cb;'}">
+                                <strong style="color: ${result.passed ? '#155724' : '#721c24'};">
+                                    ${result.passed ? '✓' : '✗'} ${result.name}
+                                </strong>
+                                ${result.message ? `<br><small>${result.message}</small>` : ''}
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+
+                document.getElementById('test-results').innerHTML = resultsHtml;
+            }
+        }
+
+        // Run tests when page loads
+        document.addEventListener('DOMContentLoaded', testCalendarNavigation);
+    </script>
+</body>
+</html>

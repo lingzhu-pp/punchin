@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Date Selection - Quick Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; line-height: 1.6; }
+        .test-result { padding: 15px; margin: 10px 0; border-radius: 5px; }
+        .success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .error { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .info { background-color: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+        iframe { width: 100%; height: 600px; border: 1px solid #ccc; margin: 20px 0; }
+        button { padding: 10px 20px; margin: 5px; cursor: pointer; background-color: #007bff; color: white; border: none; border-radius: 3px; }
+        button:hover { background-color: #0056b3; }
+    </style>
+</head>
+<body>
+    <h1>Dashboard Date Selection - Quick Test</h1>
+
+    <div class="test-result info">
+        <h3>Testing Dashboard Date Selection Feature</h3>
+        <p>This test verifies that the dashboard date selection enhancement is working correctly.</p>
+        <button onclick="runAutomatedTest()">Run Automated Test</button>
+        <button onclick="location.reload()">Reload Test</button>
+    </div>
+
+    <div id="test-results"></div>
+
+    <iframe src="index.html" id="app-iframe"></iframe>
+
+    <script>
+        function runAutomatedTest() {
+            const resultsContainer = document.getElementById('test-results');
+            const iframe = document.getElementById('app-iframe');
+
+            setTimeout(() => {
+                try {
+                    const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+                    const iframeWindow = iframe.contentWindow;
+                    const app = iframeWindow.app;
+
+                    let results = [];
+
+                    // Test 1: Check if date selection panel exists
+                    const datePanel = iframeDoc.querySelector('.date-selection-panel');
+                    results.push({
+                        test: 'Date Selection Panel Exists',
+                        passed: datePanel !== null,
+                        details: datePanel ? 'Found date selection panel' : 'Date selection panel not found'
+                    });
+
+                    // Test 2: Check if date picker input exists
+                    const datePicker = iframeDoc.querySelector('#dashboardDatePicker');
+                    results.push({
+                        test: 'Date Picker Input Exists',
+                        passed: datePicker !== null && datePicker.type === 'date',
+                        details: datePicker ? `Found date input with type: ${datePicker.type}` : 'Date picker input not found'
+                    });
+
+                    // Test 3: Check if today button exists
+                    const todayButton = iframeDoc.querySelector('#todayButton');
+                    results.push({
+                        test: 'Today Button Exists',
+                        passed: todayButton !== null,
+                        details: todayButton ? `Today button found: "${todayButton.textContent}"` : 'Today button not found'
+                    });
+
+                    // Test 4: Check if selected date display exists
+                    const dateDisplay = iframeDoc.querySelector('#selectedDateDisplay');
+                    const dateText = iframeDoc.querySelector('#selectedDateText');
+                    results.push({
+                        test: 'Selected Date Display Exists',
+                        passed: dateDisplay !== null && dateText !== null,
+                        details: dateText ? `Date display found: "${dateText.textContent}"` : 'Date display not found'
+                    });
+
+                    // Test 5: Check if app has dashboard selected date property
+                    results.push({
+                        test: 'App Has Dashboard Selected Date Property',
+                        passed: app && 'dashboardSelectedDate' in app,
+                        details: app ? `dashboardSelectedDate: ${app.dashboardSelectedDate}` : 'App object not found'
+                    });
+
+                    // Test 6: Check if required methods exist
+                    const requiredMethods = ['initializeDashboard', 'bindDashboardDateEvents', 'updateSelectedDateDisplay', 'quickPunchIn'];
+                    const methodsExist = requiredMethods.every(method => app && typeof app[method] === 'function');
+                    results.push({
+                        test: 'Required Methods Exist',
+                        passed: methodsExist,
+                        details: app ? `Methods found: ${requiredMethods.filter(m => typeof app[m] === 'function').join(', ')}` : 'App object not found'
+                    });
+
+                    // Test 7: Check default state
+                    const defaultStateCorrect = app && app.dashboardSelectedDate === null && dateText && dateText.textContent === 'Today';
+                    results.push({
+                        test: 'Default State Correct',
+                        passed: defaultStateCorrect,
+                        details: `Selected date: ${app ? app.dashboardSelectedDate : 'N/A'}, Display: ${dateText ? dateText.textContent : 'N/A'}`
+                    });
+
+                    // Test 8: Test date selection functionality
+                    if (datePicker && app) {
+                        try {
+                            // Simulate date selection
+                            const testDate = '2026-03-15';
+                            datePicker.value = testDate;
+                            datePicker.dispatchEvent(new Event('change', { bubbles: true }));
+
+                            setTimeout(() => {
+                                const dateAfterChange = app.dashboardSelectedDate;
+                                const displayAfterChange = dateText ? dateText.textContent : '';
+
+                                results.push({
+                                    test: 'Date Selection Functionality',
+                                    passed: dateAfterChange !== null && displayAfterChange !== 'Today',
+                                    details: `After selecting ${testDate}: selectedDate=${dateAfterChange}, display="${displayAfterChange}"`
+                                });
+
+                                displayResults(results);
+                            }, 100);
+                        } catch (e) {
+                            results.push({
+                                test: 'Date Selection Functionality',
+                                passed: false,
+                                details: `Error testing date selection: ${e.message}`
+                            });
+                            displayResults(results);
+                        }
+                    } else {
+                        results.push({
+                            test: 'Date Selection Functionality',
+                            passed: false,
+                            details: 'Cannot test - date picker or app not available'
+                        });
+                        displayResults(results);
+                    }
+
+                } catch (error) {
+                    resultsContainer.innerHTML = `
+                        <div class="test-result error">
+                            <h3>Test Error</h3>
+                            <p>Could not access iframe content. Error: ${error.message}</p>
+                            <p>This might be due to browser security restrictions or the app not loading properly.</p>
+                        </div>
+                    `;
+                }
+            }, 2000); // Wait for iframe to load
+
+            function displayResults(results) {
+                const passed = results.filter(r => r.passed).length;
+                const total = results.length;
+                const percentage = Math.round((passed / total) * 100);
+
+                let html = `
+                    <div class="test-result ${percentage >= 80 ? 'success' : 'error'}">
+                        <h3>Test Results: ${passed}/${total} passed (${percentage}%)</h3>
+                    </div>
+                `;
+
+                results.forEach(result => {
+                    html += `
+                        <div class="test-result ${result.passed ? 'success' : 'error'}">
+                            <strong>${result.passed ? '✓' : '✗'} ${result.test}</strong>
+                            <br><small>${result.details}</small>
+                        </div>
+                    `;
+                });
+
+                if (percentage >= 80) {
+                    html += `
+                        <div class="test-result success">
+                            <h3>🎉 Dashboard Date Selection Feature Test Passed!</h3>
+                            <p>The feature appears to be working correctly. You can now manually test the user interactions.</p>
+                        </div>
+                    `;
+                } else {
+                    html += `
+                        <div class="test-result error">
+                            <h3>❌ Some Tests Failed</h3>
+                            <p>Please check the implementation and fix the failing tests.</p>
+                        </div>
+                    `;
+                }
+
+                resultsContainer.innerHTML = html;
+            }
+        }
+
+        // Auto-run test when page loads
+        window.addEventListener('load', () => {
+            setTimeout(runAutomatedTest, 3000);
+        });
+    </script>
+
+    <div class="test-result info">
+        <h3>Manual Testing Instructions</h3>
+        <ol>
+            <li><strong>Load Test:</strong> Verify the application loads and shows the dashboard</li>
+            <li><strong>Default State:</strong> Check "Recording for: Today" is displayed, date picker is empty</li>
+            <li><strong>Date Selection:</strong> Select a date in the picker, verify display updates to show the selected date</li>
+            <li><strong>Quick Punch-In:</strong> Click a quick punch-in button, verify it records for the selected date</li>
+            <li><strong>Today Reset:</strong> Click "Today" button, verify it resets to default behavior</li>
+            <li><strong>Visual Check:</strong> Verify styling matches design requirements</li>
+            <li><strong>Responsive Check:</strong> Test on mobile/tablet sizes</li>
+        </ol>
+    </div>
+</body>
+</html>

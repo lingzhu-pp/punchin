@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Date Selection Feature Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            line-height: 1.6;
+        }
+        .test-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        .test-section h3 {
+            color: #333;
+            margin-top: 0;
+        }
+        .success {
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+            color: #155724;
+        }
+        .error {
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+        }
+        .info {
+            background-color: #d1ecf1;
+            border-color: #bee5eb;
+            color: #0c5460;
+        }
+        .warning {
+            background-color: #fff3cd;
+            border-color: #ffeaa7;
+            color: #856404;
+        }
+        button {
+            padding: 10px 15px;
+            margin: 5px;
+            cursor: pointer;
+            border: none;
+            border-radius: 3px;
+            background-color: #007bff;
+            color: white;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        pre {
+            background-color: #f8f9fa;
+            padding: 10px;
+            border-radius: 3px;
+            overflow-x: auto;
+        }
+        iframe {
+            width: 100%;
+            height: 500px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Dashboard Date Selection Feature Test</h1>
+    <p>Comprehensive testing of the dashboard date selection enhancement</p>
+
+    <div class="test-section info">
+        <h3>Test Instructions</h3>
+        <p>This test will verify the dashboard date selection functionality. Follow these steps:</p>
+        <ol>
+            <li>Load the application in the iframe below</li>
+            <li>Verify the date selection panel is visible on dashboard</li>
+            <li>Test default behavior: "Recording for: Today"</li>
+            <li>Test date selection: Select a date and verify display updates</li>
+            <li>Test quick punch-in with selected date</li>
+            <li>Test "Today" button resets to default</li>
+            <li>Verify visual styling and accessibility</li>
+        </ol>
+    </div>
+
+    <div class="test-section">
+        <h3>Application Test Environment</h3>
+        <iframe src="index.html" title="Punch-In Records Application"></iframe>
+    </div>
+
+    <div class="test-section">
+        <h3>Manual Test Checklist</h3>
+        <div id="manual-tests">
+            <h4>1. Visual Structure Tests</h4>
+            <label><input type="checkbox" id="test-panel-visible"> Date selection panel is visible on dashboard</label><br>
+            <label><input type="checkbox" id="test-date-picker"> Date picker input is present and functional</label><br>
+            <label><input type="checkbox" id="test-today-button"> "Today" button is present and styled correctly</label><br>
+            <label><input type="checkbox" id="test-display-panel"> Selected date display panel shows "Recording for: Today"</label><br>
+
+            <h4>2. Functionality Tests</h4>
+            <label><input type="checkbox" id="test-default-behavior"> Default state: empty date picker, "Today" display</label><br>
+            <label><input type="checkbox" id="test-date-selection"> Selecting date updates display with proper format</label><br>
+            <label><input type="checkbox" id="test-date-picker-sync"> Date picker shows selected date correctly</label><br>
+            <label><input type="checkbox" id="test-punch-in-selected"> Quick punch-in uses selected date</label><br>
+            <label><input type="checkbox" id="test-today-reset"> "Today" button resets to default behavior</label><br>
+
+            <h4>3. Integration Tests</h4>
+            <label><input type="checkbox" id="test-existing-workflow"> Existing workflow preserved (default is "today")</label><br>
+            <label><input type="checkbox" id="test-no-breaking-changes"> No breaking changes to existing functionality</label><br>
+            <label><input type="checkbox" id="test-navigation"> Navigation between views works correctly</label><br>
+            <label><input type="checkbox" id="test-storage"> Date selection state persists during session</label><br>
+
+            <h4>4. User Experience Tests</h4>
+            <label><input type="checkbox" id="test-responsive"> Responsive design works on mobile</label><br>
+            <label><input type="checkbox" id="test-accessibility"> Keyboard navigation and screen reader support</label><br>
+            <label><input type="checkbox" id="test-visual-feedback"> Clear visual feedback for selected date</label><br>
+            <label><input type="checkbox" id="test-intuitive"> Interface is intuitive and non-intrusive</label><br>
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h3>Expected Behavior Verification</h3>
+        <div id="behavior-tests">
+            <h4>HTML Structure Verification</h4>
+            <button onclick="checkHTMLStructure()">Verify HTML Structure</button>
+            <div id="html-structure-result"></div>
+
+            <h4>CSS Styling Verification</h4>
+            <button onclick="checkCSSStyles()">Verify CSS Styles</button>
+            <div id="css-styles-result"></div>
+
+            <h4>JavaScript Functionality Verification</h4>
+            <button onclick="checkJavaScriptAPI()">Verify JavaScript API</button>
+            <div id="js-api-result"></div>
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h3>Test Results Summary</h3>
+        <button onclick="calculateTestResults()">Calculate Test Results</button>
+        <div id="test-summary"></div>
+    </div>
+
+    <script>
+        function checkHTMLStructure() {
+            const iframe = document.querySelector('iframe');
+            const result = document.getElementById('html-structure-result');
+
+            try {
+                const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+
+                const checks = [
+                    { element: '.date-selection-panel', name: 'Date Selection Panel' },
+                    { element: '.date-picker-container', name: 'Date Picker Container' },
+                    { element: '#dashboardDatePicker', name: 'Dashboard Date Picker Input' },
+                    { element: '#todayButton', name: 'Today Button' },
+                    { element: '#selectedDateDisplay', name: 'Selected Date Display' },
+                    { element: '#selectedDateText', name: 'Selected Date Text Span' }
+                ];
+
+                let passed = 0;
+                let resultHTML = '<ul>';
+
+                checks.forEach(check => {
+                    const element = iframeDoc.querySelector(check.element);
+                    const exists = element !== null;
+                    resultHTML += `<li style="color: ${exists ? 'green' : 'red'}">${check.name}: ${exists ? '✓ Found' : '✗ Missing'}</li>`;
+                    if (exists) passed++;
+                });
+
+                resultHTML += '</ul>';
+                resultHTML += `<p><strong>HTML Structure: ${passed}/${checks.length} elements found</strong></p>`;
+
+                result.innerHTML = resultHTML;
+                result.className = passed === checks.length ? 'success' : 'error';
+            } catch (e) {
+                result.innerHTML = `<p style="color: red;">Error accessing iframe content: ${e.message}</p>`;
+                result.className = 'error';
+            }
+        }
+
+        function checkCSSStyles() {
+            const iframe = document.querySelector('iframe');
+            const result = document.getElementById('css-styles-result');
+
+            try {
+                const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+
+                const styleChecks = [
+                    { selector: '.date-selection-panel', property: 'background', expected: 'rgb(255, 255, 255)' },
+                    { selector: '.date-picker-container', property: 'display', expected: 'flex' },
+                    { selector: '.date-input', property: 'border-radius', expected: '8px' },
+                    { selector: '.today-button', property: 'cursor', expected: 'pointer' },
+                    { selector: '.selected-date-display', property: 'text-align', expected: 'center' }
+                ];
+
+                let passed = 0;
+                let resultHTML = '<ul>';
+
+                styleChecks.forEach(check => {
+                    const element = iframeDoc.querySelector(check.selector);
+                    if (element) {
+                        const computedStyle = iframeDoc.defaultView.getComputedStyle(element);
+                        const actualValue = computedStyle[check.property];
+                        const matches = actualValue.includes(check.expected) || actualValue === check.expected;
+                        resultHTML += `<li style="color: ${matches ? 'green' : 'orange'}">${check.selector} ${check.property}: ${matches ? '✓ Correct' : '? ' + actualValue}</li>`;
+                        if (matches) passed++;
+                    } else {
+                        resultHTML += `<li style="color: red;">${check.selector}: ✗ Element not found</li>`;
+                    }
+                });
+
+                resultHTML += '</ul>';
+                resultHTML += `<p><strong>CSS Styles: ${passed}/${styleChecks.length} styles verified</strong></p>`;
+
+                result.innerHTML = resultHTML;
+                result.className = passed >= styleChecks.length * 0.8 ? 'success' : 'warning';
+            } catch (e) {
+                result.innerHTML = `<p style="color: red;">Error checking styles: ${e.message}</p>`;
+                result.className = 'error';
+            }
+        }
+
+        function checkJavaScriptAPI() {
+            const iframe = document.querySelector('iframe');
+            const result = document.getElementById('js-api-result');
+
+            try {
+                const iframeWindow = iframe.contentWindow;
+                const app = iframeWindow.app;
+
+                if (!app) {
+                    result.innerHTML = '<p style="color: red;">App object not found in iframe</p>';
+                    result.className = 'error';
+                    return;
+                }
+
+                const apiChecks = [
+                    { property: 'dashboardSelectedDate', type: 'property' },
+                    { property: 'initializeDashboard', type: 'method' },
+                    { property: 'bindDashboardDateEvents', type: 'method' },
+                    { property: 'updateSelectedDateDisplay', type: 'method' },
+                    { property: 'quickPunchIn', type: 'method' }
+                ];
+
+                let passed = 0;
+                let resultHTML = '<ul>';
+
+                apiChecks.forEach(check => {
+                    const exists = check.property in app;
+                    const isCorrectType = check.type === 'method' ? typeof app[check.property] === 'function' : true;
+                    const isValid = exists && isCorrectType;
+
+                    resultHTML += `<li style="color: ${isValid ? 'green' : 'red'}">${check.property} (${check.type}): ${isValid ? '✓ Found' : '✗ Missing or incorrect type'}</li>`;
+                    if (isValid) passed++;
+                });
+
+                resultHTML += '</ul>';
+                resultHTML += `<p><strong>JavaScript API: ${passed}/${apiChecks.length} members found</strong></p>`;
+
+                result.innerHTML = resultHTML;
+                result.className = passed === apiChecks.length ? 'success' : 'error';
+            } catch (e) {
+                result.innerHTML = `<p style="color: red;">Error checking JavaScript API: ${e.message}</p>`;
+                result.className = 'error';
+            }
+        }
+
+        function calculateTestResults() {
+            const checkboxes = document.querySelectorAll('#manual-tests input[type="checkbox"]');
+            const checked = document.querySelectorAll('#manual-tests input[type="checkbox"]:checked');
+            const summary = document.getElementById('test-summary');
+
+            const totalTests = checkboxes.length;
+            const passedTests = checked.length;
+            const percentage = totalTests > 0 ? Math.round((passedTests / totalTests) * 100) : 0;
+
+            let resultHTML = `
+                <h4>Manual Test Summary</h4>
+                <p><strong>Tests Passed: ${passedTests} / ${totalTests} (${percentage}%)</strong></p>
+            `;
+
+            if (percentage >= 90) {
+                resultHTML += '<p style="color: green;">✓ Excellent! Dashboard date selection feature is working correctly.</p>';
+                summary.className = 'success';
+            } else if (percentage >= 70) {
+                resultHTML += '<p style="color: orange;">⚠ Good progress, but some issues need attention.</p>';
+                summary.className = 'warning';
+            } else {
+                resultHTML += '<p style="color: red;">✗ Several issues found. Feature needs more work.</p>';
+                summary.className = 'error';
+            }
+
+            // Add recommendations
+            if (passedTests < totalTests) {
+                resultHTML += '<h5>Recommendations:</h5><ul>';
+
+                const unchecked = Array.from(checkboxes).filter(cb => !cb.checked);
+                unchecked.forEach(cb => {
+                    const label = cb.parentElement.textContent.trim();
+                    resultHTML += `<li>Review: ${label}</li>`;
+                });
+
+                resultHTML += '</ul>';
+            }
+
+            summary.innerHTML = resultHTML;
+        }
+
+        // Auto-run structure checks when iframe loads
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                checkHTMLStructure();
+                checkCSSStyles();
+                checkJavaScriptAPI();
+            }, 2000); // Give iframe time to load
+        });
+    </script>
+
+    <div class="test-section info">
+        <h3>Test Notes</h3>
+        <ul>
+            <li>The iframe above should load the main application with the new date selection feature</li>
+            <li>All automatic checks should pass (HTML structure, CSS styles, JavaScript API)</li>
+            <li>Complete the manual checklist by interacting with the application</li>
+            <li>The feature should be non-intrusive - existing users see no change in default behavior</li>
+            <li>Only when a date is actively selected should the behavior change</li>
+        </ul>
+    </div>
+</body>
+</html>

@@ -18,6 +18,7 @@
             --success-color: #16a34a;
             --danger-color: #dc2626;
             --warning-color: #d97706;
+            --accent-color: #8b5cf6;
             --gray-50: #f9fafb;
             --gray-100: #f3f4f6;
             --gray-200: #e5e7eb;
@@ -193,6 +194,88 @@
             }
         }
 
+        /* Dashboard Date Selection Styles */
+        .date-selection-panel {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow);
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .date-picker-container {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .date-picker-container label {
+            font-weight: 500;
+            color: var(--gray-800);
+            white-space: nowrap;
+        }
+
+        .date-input {
+            padding: 0.5rem;
+            border: 1px solid var(--gray-300);
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            color: var(--gray-800);
+            background: white;
+        }
+
+        .date-input:focus {
+            outline: 2px solid var(--primary-color);
+            outline-offset: 2px;
+            border-color: var(--primary-color);
+        }
+
+        .today-button {
+            background: var(--gray-600);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: var(--border-radius);
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s;
+            white-space: nowrap;
+        }
+
+        .today-button:hover {
+            background: var(--gray-800);
+        }
+
+        .selected-date-display {
+            padding: 0.75rem;
+            background: var(--gray-50);
+            border-radius: var(--border-radius);
+            color: var(--gray-800);
+            font-weight: 500;
+            text-align: center;
+            border: 1px solid var(--gray-200);
+        }
+
+        #selectedDateText {
+            color: var(--primary-color);
+            font-weight: 700;
+        }
+
+        @media (max-width: 768px) {
+            .date-picker-container {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0.75rem;
+            }
+
+            .date-input, .today-button {
+                width: 100%;
+            }
+        }
+
         /* Calendar Styles */
         .calendar-container {
             max-width: 1000px;
@@ -312,9 +395,16 @@
         }
 
         .punch-indicator {
-            height: 6px;
-            border-radius: 3px;
-            margin-bottom: 1px;
+            background: var(--accent-color);
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            margin-top: 5px;
         }
 
         .calendar-day-header {
@@ -326,10 +416,13 @@
             color: var(--gray-700);
         }
 
-        .calendar-day-header-cell {
-            padding: 0.75rem 0.5rem;
+        .calendar-header-day {
+            background: var(--primary-color);
+            color: white;
+            padding: 10px;
             text-align: center;
-            border: 1px solid var(--gray-200);
+            font-weight: bold;
+            font-size: 12px;
         }
 
         .calendar-day-detail {
@@ -381,6 +474,16 @@
 
         <main class="main">
             <section id="dashboard" class="view active">
+                <div class="date-selection-panel">
+                    <div class="date-picker-container">
+                        <label for="dashboardDatePicker">Select Date:</label>
+                        <input type="date" id="dashboardDatePicker" class="date-input">
+                        <button id="todayButton" class="today-button">Today</button>
+                    </div>
+                    <div id="selectedDateDisplay" class="selected-date-display">
+                        Recording for: <span id="selectedDateText">Today</span>
+                    </div>
+                </div>
                 <div id="quick-punches"></div>
                 <div id="recent-activity"></div>
             </section>
@@ -551,6 +654,9 @@ class PunchInApp {
         this.punchIns = this.storage.getPunchIns();
         this.currentView = 'dashboard';
 
+        // Dashboard date selection (null means "today")
+        this.dashboardSelectedDate = null;
+
         // Calendar state properties
         this.selectedDate = new Date();
         this.currentCalendarMonth = new Date();
@@ -569,6 +675,7 @@ class PunchInApp {
 
         this.initializeNavigation();
         this.initializeKeyboardShortcuts();
+        this.initializeDashboard();
         this.render();
     }
 
@@ -610,6 +717,74 @@ class PunchInApp {
                     break;
             }
         });
+    }
+
+    initializeDashboard() {
+        this.bindDashboardDateEvents();
+        this.updateSelectedDateDisplay();
+    }
+
+    bindDashboardDateEvents() {
+        // Date picker change event
+        const datePicker = document.getElementById('dashboardDatePicker');
+        if (datePicker) {
+            datePicker.addEventListener('change', (e) => {
+                const selectedValue = e.target.value;
+                if (selectedValue) {
+                    // Parse the date and set it
+                    this.dashboardSelectedDate = new Date(selectedValue + 'T00:00:00');
+                } else {
+                    // Empty value means reset to "today"
+                    this.dashboardSelectedDate = null;
+                }
+                this.updateSelectedDateDisplay();
+            });
+        }
+
+        // Today button click event
+        const todayButton = document.getElementById('todayButton');
+        if (todayButton) {
+            todayButton.addEventListener('click', () => {
+                this.dashboardSelectedDate = null;
+                // Clear the date picker
+                if (datePicker) {
+                    datePicker.value = '';
+                }
+                this.updateSelectedDateDisplay();
+            });
+        }
+    }
+
+    updateSelectedDateDisplay() {
+        const selectedDateText = document.getElementById('selectedDateText');
+        const datePicker = document.getElementById('dashboardDatePicker');
+
+        if (selectedDateText) {
+            if (this.dashboardSelectedDate === null) {
+                selectedDateText.textContent = 'Today';
+            } else {
+                const options = {
+                    weekday: 'long',
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                };
+                selectedDateText.textContent = this.dashboardSelectedDate.toLocaleDateString('en-US', options);
+            }
+        }
+
+        // Update date picker to show selected date or empty for "today"
+        if (datePicker) {
+            if (this.dashboardSelectedDate === null) {
+                datePicker.value = '';
+            } else {
+                // Format date for input[type="date"] (YYYY-MM-DD)
+                const year = this.dashboardSelectedDate.getFullYear();
+                const month = String(this.dashboardSelectedDate.getMonth() + 1).padStart(2, '0');
+                const day = String(this.dashboardSelectedDate.getDate()).padStart(2, '0');
+                datePicker.value = `${year}-${month}-${day}`;
+            }
+        }
     }
 
     showView(viewName) {
@@ -705,7 +880,7 @@ class PunchInApp {
             document.querySelectorAll('.punch-btn').forEach(btn => {
                 btn.addEventListener('click', (e) => {
                     const eventId = e.currentTarget.dataset.eventId;
-                    this.recordPunchIn(eventId);
+                    this.quickPunchIn(eventId);
                 });
             });
         } else {
@@ -1350,16 +1525,13 @@ class PunchInApp {
 
         // Add punch-in indicators
         const punchIns = this.getPunchInsForDate(date);
-        punchIns.forEach(punchIn => {
-            const event = this.events.find(e => e.id === punchIn.eventId);
-            if (event) {
-                const indicator = document.createElement('div');
-                indicator.className = 'punch-indicator';
-                indicator.style.backgroundColor = event.color;
-                indicator.title = `${event.name}${punchIn.notes ? ' - ' + punchIn.notes : ''}`;
-                eventsContainer.appendChild(indicator);
-            }
-        });
+        if (punchIns.length > 0) {
+            const indicator = document.createElement('div');
+            indicator.className = 'punch-indicator';
+            indicator.textContent = punchIns.length.toString();
+            indicator.title = `${punchIns.length} punch-in${punchIns.length > 1 ? 's' : ''} on this day`;
+            eventsContainer.appendChild(indicator);
+        }
 
         dayElement.appendChild(eventsContainer);
 
@@ -1374,24 +1546,7 @@ class PunchInApp {
         return dayElement;
     }
 
-    selectCalendarDate(date) {
-        this.selectedDate = new Date(date);
-
-        // Update visual selection
-        document.querySelectorAll('.calendar-day').forEach(el => {
-            el.classList.remove('selected');
-        });
-
-        // Find and select the clicked day
-        const calendarDays = this.generateCalendarDays();
-        const dayElements = document.querySelectorAll('.calendar-day');
-
-        calendarDays.forEach((calendarDate, index) => {
-            if (this.isSameDay(calendarDate, date) && dayElements[index]) {
-                dayElements[index].classList.add('selected');
-            }
-        });
-
+    showDayDetail(date) {
         // Update day detail panel
         const dayDetailPanel = document.getElementById('dayDetailPanel');
         const punchIns = this.getPunchInsForDate(date);
@@ -1434,6 +1589,28 @@ class PunchInApp {
             `;
             dayDetailPanel.classList.add('visible');
         }
+    }
+
+    selectCalendarDate(date) {
+        this.selectedDate = new Date(date);
+
+        // Update visual selection
+        document.querySelectorAll('.calendar-day').forEach(el => {
+            el.classList.remove('selected');
+        });
+
+        // Find and select the clicked day
+        const calendarDays = this.generateCalendarDays();
+        const dayElements = document.querySelectorAll('.calendar-day');
+
+        calendarDays.forEach((calendarDate, index) => {
+            if (this.isSameDay(calendarDate, date) && dayElements[index]) {
+                dayElements[index].classList.add('selected');
+            }
+        });
+
+        // Call showDayDetail as required by spec
+        this.showDayDetail(this.selectedDate);
     }
 
     bindCalendarEvents() {
@@ -1479,13 +1656,13 @@ class PunchInApp {
                 </div>
                 <div class="calendar-grid" id="calendarGrid">
                     <div class="calendar-day-header">
-                        <div class="calendar-day-header-cell">Sun</div>
-                        <div class="calendar-day-header-cell">Mon</div>
-                        <div class="calendar-day-header-cell">Tue</div>
-                        <div class="calendar-day-header-cell">Wed</div>
-                        <div class="calendar-day-header-cell">Thu</div>
-                        <div class="calendar-day-header-cell">Fri</div>
-                        <div class="calendar-day-header-cell">Sat</div>
+                        <div class="calendar-header-day">Sun</div>
+                        <div class="calendar-header-day">Mon</div>
+                        <div class="calendar-header-day">Tue</div>
+                        <div class="calendar-header-day">Wed</div>
+                        <div class="calendar-header-day">Thu</div>
+                        <div class="calendar-header-day">Fri</div>
+                        <div class="calendar-header-day">Sat</div>
                     </div>
                     <div id="calendar-days-container" style="display: grid; grid-template-columns: repeat(7, 1fr);">
                     </div>
@@ -1569,6 +1746,27 @@ class PunchInApp {
         } else {
             alert('Failed to save punch-in. Storage may be full.');
         }
+    }
+
+    quickPunchIn(eventId) {
+        // Use dashboard selected date or null for "today"
+        let customDate = null;
+        if (this.dashboardSelectedDate !== null) {
+            // Create a date for the selected day at current time
+            const selectedDay = new Date(this.dashboardSelectedDate);
+            const now = new Date();
+            customDate = new Date(
+                selectedDay.getFullYear(),
+                selectedDay.getMonth(),
+                selectedDay.getDate(),
+                now.getHours(),
+                now.getMinutes(),
+                now.getSeconds(),
+                now.getMilliseconds()
+            );
+        }
+
+        this.recordPunchIn(eventId, '', customDate);
     }
 
     showNotification(message, type = 'info') {

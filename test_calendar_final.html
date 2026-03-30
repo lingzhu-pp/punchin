@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Calendar Test Page</title>
+</head>
+<body>
+    <h1>Calendar Navigation Test</h1>
+    <p>Open developer console to see test results</p>
+
+    <iframe src="index.html" width="100%" height="600px" id="testFrame"></iframe>
+
+    <script>
+        document.getElementById('testFrame').onload = function() {
+            const frame = document.getElementById('testFrame');
+            const frameDoc = frame.contentDocument;
+            const frameWin = frame.contentWindow;
+
+            // Wait for app to initialize
+            setTimeout(() => {
+                let testCount = 0;
+                let passedCount = 0;
+
+                function test(name, condition, details = '') {
+                    testCount++;
+                    if (condition) passedCount++;
+
+                    const status = condition ? '✅ PASS' : '❌ FAIL';
+                    console.log(`${status}: ${name}${details ? ' - ' + details : ''}`);
+                }
+
+                console.log('🔍 Testing Calendar Navigation...\n');
+
+                // Test 1: Calendar tab exists
+                const calendarTab = frameDoc.querySelector('.nav-btn[data-view="calendar"]');
+                test('Calendar tab exists', !!calendarTab);
+
+                // Test 2: Calendar view exists
+                const calendarView = frameDoc.getElementById('calendar');
+                test('Calendar view exists', !!calendarView);
+
+                // Test 3: Initially hidden
+                test('Calendar initially hidden', calendarView && !calendarView.classList.contains('active'));
+
+                if (calendarTab && frameWin.app) {
+                    // Test 4: Click functionality
+                    calendarTab.click();
+
+                    setTimeout(() => {
+                        test('Calendar shows after click', calendarView.classList.contains('active'));
+
+                        // Test 5: Structure
+                        test('Calendar header exists', !!calendarView.querySelector('.calendar-header'));
+                        test('Calendar grid exists', !!calendarView.querySelector('.calendar-grid'));
+                        test('Month navigation exists', !!calendarView.querySelector('.month-nav'));
+                        test('Previous month button exists', !!calendarView.querySelector('#prevMonth'));
+                        test('Next month button exists', !!calendarView.querySelector('#nextMonth'));
+                        test('Day detail panel exists', !!calendarView.querySelector('.calendar-day-detail'));
+
+                        // Test 6: Keyboard shortcut
+                        const keyEvent = new KeyboardEvent('keydown', { key: '4' });
+                        frameDoc.dispatchEvent(keyEvent);
+
+                        setTimeout(() => {
+                            test('Keyboard shortcut (4) works', calendarView.classList.contains('active'));
+
+                            console.log(`\n🎯 Test Results: ${passedCount}/${testCount} tests passed`);
+
+                            if (passedCount === testCount) {
+                                console.log('🎉 ALL TESTS PASSED! Calendar navigation is working correctly.');
+                            } else {
+                                console.log('⚠️  Some tests failed. Check the implementation.');
+                            }
+                        }, 200);
+                    }, 200);
+                }
+            }, 2000);
+        };
+    </script>
+</body>
+</html>

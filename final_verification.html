@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Final Verification Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .test { margin: 10px 0; padding: 10px; border-radius: 5px; }
+        .pass { background-color: #d4edda; color: #155724; }
+        .fail { background-color: #f8d7da; color: #721c24; }
+        iframe { width: 100%; height: 500px; border: 1px solid #ccc; margin: 20px 0; }
+    </style>
+</head>
+<body>
+    <h1>Final Verification: Task 2 Spec Compliance</h1>
+
+    <div id="results"></div>
+
+    <h2>Live Application Test</h2>
+    <iframe src="index.html" id="testFrame"></iframe>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const iframe = document.getElementById('testFrame');
+
+            iframe.onload = function() {
+                setTimeout(function() {
+                    runVerificationTests();
+                }, 1000);
+            };
+        });
+
+        function runVerificationTests() {
+            const results = document.getElementById('results');
+            const tests = [];
+
+            const iframe = document.getElementById('testFrame');
+            const doc = iframe.contentDocument || iframe.contentWindow.document;
+            const app = iframe.contentWindow.app;
+
+            // Test 1: Calendar Tab Structure
+            const calendarTab = doc.getElementById('calendarTab');
+            tests.push({
+                name: 'Calendar Tab has correct ID',
+                result: !!calendarTab,
+                expected: 'calendarTab exists'
+            });
+
+            if (calendarTab) {
+                tests.push({
+                    name: 'Calendar Tab has tab-button class',
+                    result: calendarTab.classList.contains('tab-button'),
+                    expected: 'class="tab-button"'
+                });
+
+                tests.push({
+                    name: 'Calendar Tab has correct onclick',
+                    result: calendarTab.getAttribute('onclick') === "app.showView('calendar')",
+                    expected: 'onclick="app.showView(\'calendar\')"'
+                });
+
+                tests.push({
+                    name: 'Calendar Tab has tab-icon span',
+                    result: !!calendarTab.querySelector('.tab-icon'),
+                    expected: '<span class="tab-icon">📅</span>'
+                });
+
+                tests.push({
+                    name: 'Calendar Tab no data-view attribute',
+                    result: !calendarTab.hasAttribute('data-view'),
+                    expected: 'data-view attribute removed'
+                });
+            }
+
+            // Test 2: Calendar View Container
+            tests.push({
+                name: 'Calendar View Container has calendarView ID',
+                result: !!doc.getElementById('calendarView'),
+                expected: 'id="calendarView" exists'
+            });
+
+            // Test 3: Day Detail Panel
+            tests.push({
+                name: 'Day Detail Panel has correct ID',
+                result: !!doc.getElementById('dayDetailPanel'),
+                expected: 'id="dayDetailPanel" exists'
+            });
+
+            // Test 4: showView method exists
+            tests.push({
+                name: 'App has showView method',
+                result: app && typeof app.showView === 'function',
+                expected: 'app.showView is a function'
+            });
+
+            // Test 5: Calendar view navigation works
+            if (app && typeof app.showView === 'function') {
+                try {
+                    app.showView('calendar');
+                    const calendarSection = doc.getElementById('calendar');
+                    tests.push({
+                        name: 'showView(\'calendar\') activates calendar view',
+                        result: calendarSection && calendarSection.classList.contains('active'),
+                        expected: 'calendar section gets active class'
+                    });
+                } catch (e) {
+                    tests.push({
+                        name: 'showView(\'calendar\') works without errors',
+                        result: false,
+                        expected: 'No errors when calling showView'
+                    });
+                }
+            }
+
+            // Display results
+            const passCount = tests.filter(t => t.result).length;
+            const totalCount = tests.length;
+
+            results.innerHTML = `
+                <h2>Results: ${passCount}/${totalCount} tests passed</h2>
+                ${tests.map(test => `
+                    <div class="test ${test.result ? 'pass' : 'fail'}">
+                        <strong>${test.name}:</strong> ${test.result ? 'PASS' : 'FAIL'}
+                        <br>Expected: ${test.expected}
+                    </div>
+                `).join('')}
+            `;
+
+            if (passCount === totalCount) {
+                results.innerHTML += '<h3 style="color: green;">🎉 All spec compliance requirements met!</h3>';
+            }
+        }
+    </script>
+</body>
+</html>

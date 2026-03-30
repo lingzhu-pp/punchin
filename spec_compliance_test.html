@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spec Compliance Test</title>
+    <style>
+        body { font-family: sans-serif; padding: 2rem; }
+        .test-result { margin: 1rem 0; padding: 1rem; border-radius: 4px; }
+        .pass { background: #d4edda; color: #155724; }
+        .fail { background: #f8d7da; color: #721c24; }
+        .test-title { font-weight: bold; margin-bottom: 0.5rem; }
+    </style>
+</head>
+<body>
+    <h1>Task 2: Calendar Navigation and Basic Structure - Spec Compliance Test</h1>
+
+    <div id="test-results"></div>
+
+    <script>
+        // Test function
+        function runTests() {
+            const results = [];
+
+            // Load the main app in an iframe
+            const iframe = document.createElement('iframe');
+            iframe.src = './index.html';
+            iframe.style.display = 'none';
+            document.body.appendChild(iframe);
+
+            iframe.onload = function() {
+                const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+
+                // Test 1: Calendar Tab HTML Structure
+                const calendarTab = iframeDoc.getElementById('calendarTab');
+                let test1Pass = false;
+                if (calendarTab) {
+                    const hasCorrectClass = calendarTab.classList.contains('tab-button');
+                    const hasOnclick = calendarTab.hasAttribute('onclick');
+                    const onclickCorrect = calendarTab.getAttribute('onclick') === "app.showView('calendar')";
+                    const hasTabIcon = calendarTab.querySelector('.tab-icon');
+                    const noDataView = !calendarTab.hasAttribute('data-view');
+
+                    test1Pass = hasCorrectClass && hasOnclick && onclickCorrect && hasTabIcon && noDataView;
+
+                    results.push({
+                        name: 'Calendar Tab HTML Structure',
+                        pass: test1Pass,
+                        details: `Class: ${hasCorrectClass ? '✓' : '✗'} | Onclick: ${onclickCorrect ? '✓' : '✗'} | Tab Icon: ${hasTabIcon ? '✓' : '✗'} | No data-view: ${noDataView ? '✓' : '✗'}`
+                    });
+                } else {
+                    results.push({
+                        name: 'Calendar Tab HTML Structure',
+                        pass: false,
+                        details: 'Calendar tab not found'
+                    });
+                }
+
+                // Test 2: Calendar View Container ID
+                const calendarView = iframeDoc.getElementById('calendarView');
+                results.push({
+                    name: 'Calendar View Container ID',
+                    pass: !!calendarView,
+                    details: calendarView ? 'calendarView ID exists' : 'calendarView ID missing'
+                });
+
+                // Test 3: Day Detail Panel ID
+                const dayDetailPanel = iframeDoc.getElementById('dayDetailPanel');
+                results.push({
+                    name: 'Day Detail Panel ID',
+                    pass: !!dayDetailPanel,
+                    details: dayDetailPanel ? 'dayDetailPanel ID exists' : 'dayDetailPanel ID missing'
+                });
+
+                // Test 4: Method Name Consistency (check if app object exists and has showView)
+                let test4Pass = false;
+                try {
+                    const app = iframe.contentWindow.app;
+                    test4Pass = app && typeof app.showView === 'function';
+                } catch (e) {
+                    test4Pass = false;
+                }
+                results.push({
+                    name: 'Method Name Consistency (showView)',
+                    pass: test4Pass,
+                    details: test4Pass ? 'showView method exists' : 'showView method missing or app not available'
+                });
+
+                // Display results
+                displayResults(results);
+
+                // Clean up
+                document.body.removeChild(iframe);
+            };
+        }
+
+        function displayResults(results) {
+            const container = document.getElementById('test-results');
+            const passCount = results.filter(r => r.pass).length;
+            const totalCount = results.length;
+
+            container.innerHTML = `
+                <h2>Results: ${passCount}/${totalCount} tests passed</h2>
+                ${results.map(result => `
+                    <div class="test-result ${result.pass ? 'pass' : 'fail'}">
+                        <div class="test-title">${result.name}: ${result.pass ? 'PASS' : 'FAIL'}</div>
+                        <div>${result.details}</div>
+                    </div>
+                `).join('')}
+            `;
+        }
+
+        // Wait for page load then run tests
+        document.addEventListener('DOMContentLoaded', () => {
+            setTimeout(runTests, 500);
+        });
+    </script>
+</body>
+</html>
