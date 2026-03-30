@@ -403,7 +403,251 @@ class PunchInApp {
     }
 
     renderEvents() {
-        document.getElementById('events').innerHTML = '<p>Events view - coming soon</p>';
+        const eventsSection = document.getElementById('events');
+
+        eventsSection.innerHTML = `
+            <div style="margin-bottom: 2rem;">
+                <h2 style="margin-bottom: 1rem; font-size: 1.25rem;">Add New Event</h2>
+                <form id="event-form" style="
+                    background: white;
+                    padding: 1.5rem;
+                    border-radius: var(--border-radius);
+                    box-shadow: var(--shadow);
+                ">
+                    <div style="margin-bottom: 1rem;">
+                        <label style="display: block; margin-bottom: 0.25rem; font-weight: 500;">Event Name</label>
+                        <input
+                            type="text"
+                            id="event-name"
+                            placeholder="e.g., Unicorn Reading Class"
+                            style="
+                                width: 100%;
+                                padding: 0.75rem;
+                                border: 1px solid var(--gray-300);
+                                border-radius: var(--border-radius);
+                                font-size: 1rem;
+                            "
+                        >
+                    </div>
+                    <div style="margin-bottom: 1rem;">
+                        <label style="display: block; margin-bottom: 0.25rem; font-weight: 500;">
+                            Tags (comma-separated)
+                        </label>
+                        <input
+                            type="text"
+                            id="event-tags"
+                            placeholder="e.g., education, weekly, evening"
+                            style="
+                                width: 100%;
+                                padding: 0.75rem;
+                                border: 1px solid var(--gray-300);
+                                border-radius: var(--border-radius);
+                                font-size: 1rem;
+                            "
+                        >
+                    </div>
+                    <div style="margin-bottom: 1rem;">
+                        <label style="display: block; margin-bottom: 0.25rem; font-weight: 500;">Color</label>
+                        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                            ${['#2563eb', '#dc2626', '#16a34a', '#d97706', '#8b5cf6', '#db2777', '#0891b2', '#65a30d'].map(color => `
+                                <button
+                                    type="button"
+                                    class="color-option"
+                                    data-color="${color}"
+                                    style="
+                                        width: 40px;
+                                        height: 40px;
+                                        border-radius: 50%;
+                                        border: 3px solid transparent;
+                                        background: ${color};
+                                        cursor: pointer;
+                                        transition: all 0.2s;
+                                    "
+                                ></button>
+                            `).join('')}
+                        </div>
+                        <input type="hidden" id="event-color" value="#2563eb">
+                    </div>
+                    <button
+                        type="submit"
+                        style="
+                            background: var(--primary-color);
+                            color: white;
+                            border: none;
+                            padding: 0.75rem 1.5rem;
+                            border-radius: var(--border-radius);
+                            font-weight: 500;
+                            cursor: pointer;
+                            transition: background 0.2s;
+                        "
+                    >Create Event</button>
+                </form>
+            </div>
+
+            <div>
+                <h2 style="margin-bottom: 1rem; font-size: 1.25rem;">Your Events</h2>
+                <div id="events-list"></div>
+            </div>
+        `;
+
+        this.renderEventsList();
+        this.setupEventForm();
+    }
+
+    renderEventsList() {
+        const listEl = document.getElementById('events-list');
+
+        if (this.events.length === 0) {
+            listEl.innerHTML = `
+                <div style="text-align: center; padding: 2rem; color: var(--gray-600);">
+                    <p>No events created yet.</p>
+                    <p>Create your first event above to get started!</p>
+                </div>
+            `;
+            return;
+        }
+
+        listEl.innerHTML = this.events.map(event => {
+            const punchCount = this.punchIns.filter(p => p.eventId === event.id).length;
+            const thisMonthCount = this.getPunchInsThisMonth().filter(p => p.eventId === event.id).length;
+
+            return `
+                <div style="
+                    background: white;
+                    border-radius: var(--border-radius);
+                    border-left: 4px solid ${event.color};
+                    padding: 1rem;
+                    margin-bottom: 1rem;
+                    box-shadow: var(--shadow);
+                ">
+                    <div style="display: flex; justify-content: between; align-items: start; gap: 1rem;">
+                        <div style="flex: 1;">
+                            <h3 style="margin-bottom: 0.25rem; color: ${event.color};">${event.name}</h3>
+                            <div style="font-size: 0.9rem; color: var(--gray-600); margin-bottom: 0.5rem;">
+                                ${event.tags.join(', ')}
+                            </div>
+                            <div style="font-size: 0.9rem; color: var(--gray-600);">
+                                Total: ${punchCount} • This month: ${thisMonthCount}
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 0.5rem; align-items: center;">
+                            <button
+                                onclick="app.toggleEventPin('${event.id}')"
+                                style="
+                                    background: ${event.isPinned ? 'var(--warning-color)' : 'var(--gray-300)'};
+                                    color: ${event.isPinned ? 'white' : 'var(--gray-600)'};
+                                    border: none;
+                                    padding: 0.25rem 0.5rem;
+                                    border-radius: var(--border-radius);
+                                    font-size: 0.8rem;
+                                    cursor: pointer;
+                                "
+                            >${event.isPinned ? 'Pinned' : 'Pin'}</button>
+                            <button
+                                onclick="app.deleteEvent('${event.id}')"
+                                style="
+                                    background: var(--danger-color);
+                                    color: white;
+                                    border: none;
+                                    padding: 0.25rem 0.5rem;
+                                    border-radius: var(--border-radius);
+                                    font-size: 0.8rem;
+                                    cursor: pointer;
+                                "
+                            >Delete</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    setupEventForm() {
+        // Color selection
+        document.querySelectorAll('.color-option').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.color-option').forEach(b => {
+                    b.style.borderColor = 'transparent';
+                });
+                e.target.style.borderColor = 'var(--gray-800)';
+                document.getElementById('event-color').value = e.target.dataset.color;
+            });
+        });
+
+        // Set default color selection
+        document.querySelector('.color-option').style.borderColor = 'var(--gray-800)';
+
+        // Form submission
+        document.getElementById('event-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            this.createEvent();
+        });
+    }
+
+    createEvent() {
+        const name = document.getElementById('event-name').value.trim();
+        const tagsInput = document.getElementById('event-tags').value.trim();
+        const color = document.getElementById('event-color').value;
+
+        if (!name) {
+            alert('Please enter an event name.');
+            return;
+        }
+
+        const tags = tagsInput ? tagsInput.split(',').map(tag => tag.trim()).filter(tag => tag) : [];
+        const event = new Event(name, tags, color);
+
+        this.events.push(event);
+
+        if (this.storage.saveEvents(this.events)) {
+            this.showNotification('Event created successfully!', 'success');
+            document.getElementById('event-form').reset();
+            document.getElementById('event-color').value = '#2563eb';
+            document.querySelectorAll('.color-option').forEach(btn => {
+                btn.style.borderColor = 'transparent';
+            });
+            document.querySelector('.color-option').style.borderColor = 'var(--gray-800)';
+            this.renderEventsList();
+        } else {
+            alert('Failed to save event. Storage may be full.');
+        }
+    }
+
+    toggleEventPin(eventId) {
+        const event = this.events.find(e => e.id === eventId);
+        if (!event) return;
+
+        event.isPinned = !event.isPinned;
+
+        if (this.storage.saveEvents(this.events)) {
+            this.showNotification(`Event ${event.isPinned ? 'pinned to' : 'unpinned from'} dashboard`, 'success');
+            this.renderEventsList();
+        } else {
+            alert('Failed to update event.');
+        }
+    }
+
+    deleteEvent(eventId) {
+        const event = this.events.find(e => e.id === eventId);
+        if (!event) return;
+
+        const punchCount = this.punchIns.filter(p => p.eventId === eventId).length;
+        const confirmMessage = punchCount > 0
+            ? `Delete "${event.name}"? This will also delete ${punchCount} associated punch-in records.`
+            : `Delete "${event.name}"?`;
+
+        if (!confirm(confirmMessage)) return;
+
+        // Remove event and associated punch-ins
+        this.events = this.events.filter(e => e.id !== eventId);
+        this.punchIns = this.punchIns.filter(p => p.eventId !== eventId);
+
+        if (this.storage.saveEvents(this.events) && this.storage.savePunchIns(this.punchIns)) {
+            this.showNotification('Event deleted successfully', 'success');
+            this.renderEventsList();
+        } else {
+            alert('Failed to delete event.');
+        }
     }
 
     renderAnalytics() {
