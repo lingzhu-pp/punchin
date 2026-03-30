@@ -544,6 +544,12 @@
             font-size: 1.5rem;
         }
 
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
         .month-nav {
             display: flex;
             align-items: center;
@@ -567,6 +573,38 @@
 
         .month-nav-btn:hover {
             background: var(--primary-hover);
+        }
+
+        .filter-toggle-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .filter-toggle-btn:hover {
+            background: var(--primary-hover);
+        }
+
+        .filter-indicator {
+            background: var(--warning-color);
+            color: white;
+            font-size: 0.75rem;
+            padding: 0.125rem 0.375rem;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+
+        .filter-indicator:empty {
+            display: none;
         }
 
         .month-nav span {
@@ -2664,10 +2702,17 @@ class PunchInApp {
             <div class="calendar-container">
                 <div class="calendar-header">
                     <h2>Calendar View</h2>
-                    <div class="month-nav">
-                        <button class="month-nav-btn" id="prevMonth">‹</button>
-                        <span id="currentMonth"></span>
-                        <button class="month-nav-btn" id="nextMonth">›</button>
+                    <div class="header-controls">
+                        <button id="calendarFilterToggle" class="filter-toggle-btn" onclick="app.toggleFilterSidebar()">
+                            <span class="filter-icon">🔍</span>
+                            Filter Events
+                            <span id="filterIndicator" class="filter-indicator"></span>
+                        </button>
+                        <div class="month-nav">
+                            <button class="month-nav-btn" id="prevMonth">‹</button>
+                            <span id="currentMonth"></span>
+                            <button class="month-nav-btn" id="nextMonth">›</button>
+                        </div>
                     </div>
                 </div>
                 <div class="calendar-grid" id="calendarGrid">
