@@ -139,5 +139,85 @@
             <button class="nav-btn" data-view="analytics">Analytics</button>
         </nav>
     </div>
+
+    <script>
+// Data Models
+class Event {
+    constructor(name, tags = [], color = '#2563eb') {
+        this.id = 'event_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+        this.name = name;
+        this.tags = tags;
+        this.color = color;
+        this.createdAt = new Date().toISOString();
+        this.isPinned = false;
+    }
+}
+
+class PunchIn {
+    constructor(eventId, notes = '') {
+        this.id = 'punch_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+        this.eventId = eventId;
+        this.timestamp = new Date().toISOString();
+        this.notes = notes;
+    }
+}
+
+// Storage Manager
+class StorageManager {
+    constructor() {
+        this.EVENTS_KEY = 'punchin_events';
+        this.RECORDS_KEY = 'punchin_records';
+    }
+
+    getEvents() {
+        try {
+            return JSON.parse(localStorage.getItem(this.EVENTS_KEY) || '[]');
+        } catch (e) {
+            console.error('Error loading events:', e);
+            return [];
+        }
+    }
+
+    saveEvents(events) {
+        try {
+            localStorage.setItem(this.EVENTS_KEY, JSON.stringify(events));
+            return true;
+        } catch (e) {
+            console.error('Error saving events:', e);
+            return false;
+        }
+    }
+
+    getPunchIns() {
+        try {
+            return JSON.parse(localStorage.getItem(this.RECORDS_KEY) || '[]');
+        } catch (e) {
+            console.error('Error loading punch-ins:', e);
+            return [];
+        }
+    }
+
+    savePunchIns(punchIns) {
+        try {
+            localStorage.setItem(this.RECORDS_KEY, JSON.stringify(punchIns));
+            return true;
+        } catch (e) {
+            console.error('Error saving punch-ins:', e);
+            return false;
+        }
+    }
+
+    isAvailable() {
+        try {
+            const testKey = 'storage_test';
+            localStorage.setItem(testKey, 'test');
+            localStorage.removeItem(testKey);
+            return true;
+        } catch (e) {
+            return false;
+        }
+    }
+}
+    </script>
 </body>
 </html>
