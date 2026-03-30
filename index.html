@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Punch-In Records</title>
+</head>
+<body>
+    <div id="app">
+        <header class="header">
+            <h1>Punch-In Records</h1>
+            <div id="stats-summary"></div>
+        </header>
+
+        <main class="main">
+            <section id="dashboard" class="view active">
+                <div id="quick-punches"></div>
+                <div id="recent-activity"></div>
+            </section>
+
+            <section id="events" class="view">
+                <div id="event-form"></div>
+                <div id="event-list"></div>
+            </section>
+
+            <section id="analytics" class="view">
+                <div id="analytics-content"></div>
+            </section>
+        </main>
+
+        <nav class="nav">
+            <button class="nav-btn active" data-view="dashboard">Dashboard</button>
+            <button class="nav-btn" data-view="events">Events</button>
+            <button class="nav-btn" data-view="analytics">Analytics</button>
+        </nav>
+    </div>
+</body>
+</html>
