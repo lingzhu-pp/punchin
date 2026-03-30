@@ -99,6 +99,31 @@
             background: var(--gray-100);
         }
 
+        /* Tab button styles for spec compliance */
+        .tab-button {
+            flex: 1;
+            padding: 1rem;
+            border: none;
+            background: white;
+            color: var(--gray-600);
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tab-button.active {
+            color: var(--primary-color);
+            background: var(--gray-50);
+        }
+
+        .tab-button:hover {
+            background: var(--gray-100);
+        }
+
+        .tab-icon {
+            margin-right: 0.25rem;
+        }
+
         /* Responsive */
         @media (min-width: 768px) {
             #app {
@@ -286,6 +311,12 @@
             margin-bottom: 1px;
         }
 
+        .punch-indicator {
+            height: 6px;
+            border-radius: 3px;
+            margin-bottom: 1px;
+        }
+
         .calendar-day-header {
             display: grid;
             grid-template-columns: repeat(7, 1fr);
@@ -364,7 +395,7 @@
             </section>
 
             <section id="calendar" class="view">
-                <div class="calendar-container">
+                <div class="calendar-container" id="calendarView">
                     <div class="calendar-header">
                         <h2>Calendar View</h2>
                         <div class="month-nav">
@@ -376,7 +407,7 @@
                     <div class="calendar-grid" id="calendarGrid">
                         <!-- Calendar days will be rendered here -->
                     </div>
-                    <div class="calendar-day-detail" id="dayDetail">
+                    <div class="calendar-day-detail" id="dayDetailPanel">
                         <!-- Day details will be shown here -->
                     </div>
                 </div>
@@ -387,7 +418,7 @@
             <button class="nav-btn active" data-view="dashboard">Dashboard</button>
             <button class="nav-btn" data-view="events">Events</button>
             <button class="nav-btn" data-view="analytics">Analytics</button>
-            <button class="nav-btn" data-view="calendar" id="calendarTab">📅 Calendar</button>
+            <button id="calendarTab" class="tab-button" onclick="app.showView('calendar')"><span class="tab-icon">📅</span>Calendar</button>
         </nav>
     </div>
 
@@ -520,6 +551,11 @@ class PunchInApp {
         this.punchIns = this.storage.getPunchIns();
         this.currentView = 'dashboard';
 
+        // Calendar state properties
+        this.selectedDate = new Date();
+        this.currentCalendarMonth = new Date();
+        this.currentCalendarMonth.setDate(1); // First day of current month
+
         // Validate and clean data
         this.validateData();
 
@@ -541,7 +577,7 @@ class PunchInApp {
         navButtons.forEach(btn => {
             btn.addEventListener('click', (e) => {
                 const targetView = e.target.dataset.view;
-                this.switchView(targetView);
+                this.showView(targetView);
             });
         });
     }
@@ -554,29 +590,29 @@ class PunchInApp {
             switch(e.key) {
                 case '1':
                     e.preventDefault();
-                    this.switchView('dashboard');
+                    this.showView('dashboard');
                     break;
                 case '2':
                     e.preventDefault();
-                    this.switchView('events');
+                    this.showView('events');
                     break;
                 case '3':
                     e.preventDefault();
-                    this.switchView('analytics');
+                    this.showView('analytics');
                     break;
                 case '4':
                     e.preventDefault();
-                    this.switchView('calendar');
+                    this.showView('calendar');
                     break;
                 case 'Escape':
                     e.preventDefault();
-                    this.switchView('dashboard');
+                    this.showView('dashboard');
                     break;
             }
         });
     }
 
-    switchView(viewName) {
+    showView(viewName) {
         // Hide current view
         const currentViewEl = document.querySelector('.view.active');
         if (currentViewEl) {
@@ -678,7 +714,7 @@ class PunchInApp {
                     <p>No pinned events yet!</p>
                     <p style="margin-top: 0.5rem;">
                         <button
-                            onclick="app.switchView('events')"
+                            onclick="app.showView('events')"
                             style="
                                 background: var(--primary-color);
                                 color: white;
@@ -1227,17 +1263,217 @@ class PunchInApp {
         `;
     }
 
+    // Helper methods for calendar functionality
+    isToday(date) {
+        const today = new Date();
+        return date.getFullYear() === today.getFullYear() &&
+               date.getMonth() === today.getMonth() &&
+               date.getDate() === today.getDate();
+    }
+
+    isSameDay(date1, date2) {
+        return date1.getFullYear() === date2.getFullYear() &&
+               date1.getMonth() === date2.getMonth() &&
+               date1.getDate() === date2.getDate();
+    }
+
+    getPunchInsForDate(date) {
+        return this.punchIns.filter(punchIn => {
+            const punchDate = new Date(punchIn.timestamp);
+            return this.isSameDay(punchDate, date);
+        });
+    }
+
+    updateCalendarHeader() {
+        const monthNames = [
+            'January', 'February', 'March', 'April', 'May', 'June',
+            'July', 'August', 'September', 'October', 'November', 'December'
+        ];
+
+        const currentMonthEl = document.getElementById('currentMonth');
+        if (currentMonthEl) {
+            currentMonthEl.textContent = `${monthNames[this.currentCalendarMonth.getMonth()]} ${this.currentCalendarMonth.getFullYear()}`;
+        }
+    }
+
+    generateCalendarDays() {
+        const year = this.currentCalendarMonth.getFullYear();
+        const month = this.currentCalendarMonth.getMonth();
+
+        // First day of the month
+        const firstDay = new Date(year, month, 1);
+        const startDate = new Date(firstDay);
+
+        // Go back to the first Sunday
+        startDate.setDate(firstDay.getDate() - firstDay.getDay());
+
+        // Generate 42 days (6 weeks)
+        const days = [];
+        for (let i = 0; i < 42; i++) {
+            const currentDate = new Date(startDate);
+            currentDate.setDate(startDate.getDate() + i);
+            days.push(currentDate);
+        }
+
+        return days;
+    }
+
+    createCalendarDayElement(date) {
+        const dayElement = document.createElement('div');
+        dayElement.className = 'calendar-day';
+
+        const isCurrentMonth = date.getMonth() === this.currentCalendarMonth.getMonth();
+        const isToday = this.isToday(date);
+        const isSelected = this.isSameDay(date, this.selectedDate);
+
+        if (!isCurrentMonth) {
+            dayElement.classList.add('other-month');
+        }
+
+        if (isToday) {
+            dayElement.classList.add('today');
+        }
+
+        if (isSelected) {
+            dayElement.classList.add('selected');
+        }
+
+        // Day number
+        const dayNumber = document.createElement('div');
+        dayNumber.className = 'calendar-day-number';
+        dayNumber.textContent = date.getDate();
+        dayElement.appendChild(dayNumber);
+
+        // Events container
+        const eventsContainer = document.createElement('div');
+        eventsContainer.className = 'calendar-day-events';
+
+        // Add punch-in indicators
+        const punchIns = this.getPunchInsForDate(date);
+        punchIns.forEach(punchIn => {
+            const event = this.events.find(e => e.id === punchIn.eventId);
+            if (event) {
+                const indicator = document.createElement('div');
+                indicator.className = 'punch-indicator';
+                indicator.style.backgroundColor = event.color;
+                indicator.title = `${event.name}${punchIn.notes ? ' - ' + punchIn.notes : ''}`;
+                eventsContainer.appendChild(indicator);
+            }
+        });
+
+        dayElement.appendChild(eventsContainer);
+
+        // Store date for click handler
+        dayElement.dataset.date = date.toISOString();
+
+        // Add click handler
+        dayElement.addEventListener('click', () => {
+            this.selectCalendarDate(date);
+        });
+
+        return dayElement;
+    }
+
+    selectCalendarDate(date) {
+        this.selectedDate = new Date(date);
+
+        // Update visual selection
+        document.querySelectorAll('.calendar-day').forEach(el => {
+            el.classList.remove('selected');
+        });
+
+        // Find and select the clicked day
+        const calendarDays = this.generateCalendarDays();
+        const dayElements = document.querySelectorAll('.calendar-day');
+
+        calendarDays.forEach((calendarDate, index) => {
+            if (this.isSameDay(calendarDate, date) && dayElements[index]) {
+                dayElements[index].classList.add('selected');
+            }
+        });
+
+        // Update day detail panel
+        const dayDetailPanel = document.getElementById('dayDetailPanel');
+        const punchIns = this.getPunchInsForDate(date);
+
+        if (dayDetailPanel) {
+            dayDetailPanel.innerHTML = `
+                <h3>${date.toLocaleDateString('en-US', {
+                    weekday: 'long',
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                })}</h3>
+                <div style="margin-top: 1rem;">
+                    ${punchIns.length === 0 ?
+                        '<p style="color: var(--gray-600);">No punch-ins on this day</p>' :
+                        `<div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                            ${punchIns.map(punchIn => {
+                                const event = this.events.find(e => e.id === punchIn.eventId);
+                                const time = new Date(punchIn.timestamp).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                                return `
+                                    <div style="
+                                        padding: 0.75rem;
+                                        background: white;
+                                        border-radius: var(--border-radius);
+                                        border-left: 4px solid ${event ? event.color : '#ccc'};
+                                        box-shadow: var(--shadow);
+                                    ">
+                                        <div style="font-weight: 500; color: ${event ? event.color : '#666'};">
+                                            ${event ? event.name : 'Unknown Event'}
+                                        </div>
+                                        <div style="font-size: 0.9rem; color: var(--gray-600);">
+                                            ${time}${punchIn.notes ? ' • ' + punchIn.notes : ''}
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>`
+                    }
+                </div>
+            `;
+            dayDetailPanel.classList.add('visible');
+        }
+    }
+
+    bindCalendarEvents() {
+        const prevBtn = document.getElementById('prevMonth');
+        const nextBtn = document.getElementById('nextMonth');
+
+        if (prevBtn) {
+            prevBtn.removeEventListener('click', this.handlePrevMonth);
+            this.handlePrevMonth = () => {
+                const newMonth = new Date(this.currentCalendarMonth);
+                newMonth.setMonth(newMonth.getMonth() - 1);
+                this.currentCalendarMonth = newMonth;
+                this.renderCalendar();
+            };
+            prevBtn.addEventListener('click', this.handlePrevMonth);
+        }
+
+        if (nextBtn) {
+            nextBtn.removeEventListener('click', this.handleNextMonth);
+            this.handleNextMonth = () => {
+                const newMonth = new Date(this.currentCalendarMonth);
+                newMonth.setMonth(newMonth.getMonth() + 1);
+                this.currentCalendarMonth = newMonth;
+                this.renderCalendar();
+            };
+            nextBtn.addEventListener('click', this.handleNextMonth);
+        }
+    }
+
     renderCalendar() {
         const calendarEl = document.getElementById('calendar');
 
-        // Basic calendar implementation for Task 2 - just structure
+        // Create calendar structure
         calendarEl.innerHTML = `
             <div class="calendar-container">
                 <div class="calendar-header">
                     <h2>Calendar View</h2>
                     <div class="month-nav">
                         <button class="month-nav-btn" id="prevMonth">‹</button>
-                        <span id="currentMonth">March 2026</span>
+                        <span id="currentMonth"></span>
                         <button class="month-nav-btn" id="nextMonth">›</button>
                     </div>
                 </div>
@@ -1251,54 +1487,32 @@ class PunchInApp {
                         <div class="calendar-day-header-cell">Fri</div>
                         <div class="calendar-day-header-cell">Sat</div>
                     </div>
-                    <div style="display: grid; grid-template-columns: repeat(7, 1fr);">
-                        ${Array.from({ length: 35 }, (_, i) => {
-                            const day = i - 5; // Start from Feb 26 for March 2026
-                            const isCurrentMonth = day >= 1 && day <= 31;
-                            const isOtherMonth = !isCurrentMonth;
-                            const displayDay = isCurrentMonth ? day : (day <= 0 ? 26 + day : day - 31);
-
-                            return `
-                                <div class="calendar-day ${isOtherMonth ? 'other-month' : ''} ${day === new Date().getDate() && isCurrentMonth ? 'today' : ''}">
-                                    <div class="calendar-day-number">${displayDay}</div>
-                                    <div class="calendar-day-events">
-                                        <!-- Events will be rendered here in Task 3 -->
-                                    </div>
-                                </div>
-                            `;
-                        }).join('')}
+                    <div id="calendar-days-container" style="display: grid; grid-template-columns: repeat(7, 1fr);">
                     </div>
                 </div>
-                <div class="calendar-day-detail" id="dayDetail">
+                <div class="calendar-day-detail" id="dayDetailPanel">
                     <p>Select a day to view details</p>
                 </div>
             </div>
         `;
 
-        // Add click handlers for navigation buttons
-        document.getElementById('prevMonth')?.addEventListener('click', () => {
-            // Month navigation will be implemented in Task 3
-            console.log('Previous month clicked');
-        });
+        // Update header with current month/year
+        this.updateCalendarHeader();
 
-        document.getElementById('nextMonth')?.addEventListener('click', () => {
-            // Month navigation will be implemented in Task 3
-            console.log('Next month clicked');
-        });
+        // Generate and render calendar days
+        const calendarDays = this.generateCalendarDays();
+        const daysContainer = document.getElementById('calendar-days-container');
 
-        // Add click handlers for calendar days
-        document.querySelectorAll('.calendar-day').forEach(day => {
-            day.addEventListener('click', (e) => {
-                // Day selection will be implemented in Task 3
-                document.querySelectorAll('.calendar-day').forEach(d => d.classList.remove('selected'));
-                e.currentTarget.classList.add('selected');
-
-                const dayNumber = e.currentTarget.querySelector('.calendar-day-number').textContent;
-                const dayDetail = document.getElementById('dayDetail');
-                dayDetail.innerHTML = `<h3>Day ${dayNumber}</h3><p>Day details will be shown here in Task 3</p>`;
-                dayDetail.classList.add('visible');
+        if (daysContainer) {
+            daysContainer.innerHTML = '';
+            calendarDays.forEach(date => {
+                const dayElement = this.createCalendarDayElement(date);
+                daysContainer.appendChild(dayElement);
             });
-        });
+        }
+
+        // Bind navigation events
+        this.bindCalendarEvents();
     }
 
     calculateAnalytics() {
@@ -1338,14 +1552,14 @@ class PunchInApp {
         });
     }
 
-    recordPunchIn(eventId, notes = '') {
+    recordPunchIn(eventId, notes = '', customDate = null) {
         const event = this.events.find(e => e.id === eventId);
         if (!event) {
             alert('Event not found!');
             return;
         }
 
-        const punchIn = new PunchIn(eventId, notes);
+        const punchIn = new PunchIn(eventId, notes, customDate);
         this.punchIns.push(punchIn);
 
         if (this.storage.savePunchIns(this.punchIns)) {

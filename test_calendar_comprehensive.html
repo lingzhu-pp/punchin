@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calendar Rendering Comprehensive Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+
+        .test-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background-color: #f9f9f9;
+        }
+
+        .test-result {
+            margin: 5px 0;
+            padding: 8px;
+            border-radius: 4px;
+            font-weight: 500;
+        }
+
+        .pass { background-color: #d4edda; color: #155724; }
+        .fail { background-color: #f8d7da; color: #721c24; }
+        .info { background-color: #d1ecf1; color: #0c5460; }
+
+        .demo-container {
+            margin: 20px 0;
+            padding: 20px;
+            border: 2px solid #007bff;
+            border-radius: 8px;
+            background-color: white;
+        }
+
+        button {
+            margin: 5px;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .primary { background-color: #007bff; color: white; }
+        .success { background-color: #28a745; color: white; }
+        .danger { background-color: #dc3545; color: white; }
+    </style>
+</head>
+<body>
+    <h1>Calendar Rendering Engine - Comprehensive Test</h1>
+
+    <div class="test-section">
+        <h2>🧪 Automated Tests</h2>
+        <div id="automated-results"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>🎯 Manual Test Instructions</h2>
+        <div class="demo-container">
+            <h3>Step-by-Step Verification</h3>
+            <ol>
+                <li><strong>Open Calendar View:</strong> Click the calendar tab in the application below</li>
+                <li><strong>Month Navigation:</strong> Click the ← and → buttons to navigate between months</li>
+                <li><strong>Today Highlighting:</strong> Verify that today's date is highlighted in orange/yellow</li>
+                <li><strong>Day Selection:</strong> Click on different days to see them highlighted in blue</li>
+                <li><strong>Punch-in Indicators:</strong> Days with events should show colored dots</li>
+                <li><strong>Day Details:</strong> Click on a day to see punch-in details in the panel below</li>
+            </ol>
+
+            <div style="margin: 20px 0;">
+                <button class="success" onclick="addTestPunchIns()">Add Test Punch-ins</button>
+                <button class="primary" onclick="openCalendarTab()">Go to Calendar</button>
+                <button class="danger" onclick="clearTestData()">Clear Test Data</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h2>📱 Live Application</h2>
+        <iframe id="app-iframe" src="index.html" width="100%" height="700"
+                style="border: 1px solid #ccc; border-radius: 8px;"></iframe>
+    </div>
+
+    <div class="test-section">
+        <h2>📊 Test Results Summary</h2>
+        <div id="summary-results"></div>
+    </div>
+
+    <script>
+        let testsPassed = 0;
+        let testsTotal = 0;
+
+        function logTest(name, passed, details = '') {
+            testsTotal++;
+            if (passed) testsPassed++;
+
+            const results = document.getElementById('automated-results');
+            const div = document.createElement('div');
+            div.className = `test-result ${passed ? 'pass' : 'fail'}`;
+            div.innerHTML = `
+                ${passed ? '✅' : '❌'} ${name}
+                ${details ? `<br><small>${details}</small>` : ''}
+            `;
+            results.appendChild(div);
+
+            updateSummary();
+        }
+
+        function updateSummary() {
+            const summary = document.getElementById('summary-results');
+            const percentage = testsTotal > 0 ? ((testsPassed / testsTotal) * 100).toFixed(1) : 0;
+
+            summary.innerHTML = `
+                <div class="test-result ${testsPassed === testsTotal ? 'pass' : (testsPassed > testsTotal * 0.7 ? 'info' : 'fail')}">
+                    <strong>Overall Result: ${testsPassed}/${testsTotal} tests passed (${percentage}%)</strong>
+                    <br>
+                    ${testsPassed === testsTotal ?
+                        '🎉 All tests passed! Calendar rendering engine is working correctly.' :
+                        testsPassed > testsTotal * 0.7 ?
+                            '⚠️ Most tests passed, but some issues detected. Review implementation.' :
+                            '❌ Multiple test failures. Calendar needs debugging.'}
+                </div>
+            `;
+        }
+
+        function addTestPunchIns() {
+            const iframe = document.getElementById('app-iframe');
+            try {
+                const iframeWindow = iframe.contentWindow;
+                if (iframeWindow.app) {
+                    const app = iframeWindow.app;
+
+                    // Create test punch-ins for various dates
+                    const testDates = [
+                        new Date(), // Today
+                        new Date(Date.now() - 24 * 60 * 60 * 1000), // Yesterday
+                        new Date(Date.now() + 24 * 60 * 60 * 1000), // Tomorrow
+                        new Date(2026, 2, 15), // March 15, 2026
+                        new Date(2026, 2, 20)  // March 20, 2026
+                    ];
+
+                    testDates.forEach((date, index) => {
+                        if (app.events.length > 0) {
+                            const eventId = app.events[index % app.events.length].id;
+                            app.recordPunchIn(eventId, `Test punch-in ${index + 1}`, date);
+                        }
+                    });
+
+                    logTest('Test punch-ins added', true, 'Added 5 test punch-ins for different dates');
+
+                    // Re-render calendar
+                    if (app.currentView === 'calendar') {
+                        app.renderCalendar();
+                    }
+                } else {
+                    logTest('Add test punch-ins', false, 'App not accessible in iframe');
+                }
+            } catch (error) {
+                logTest('Add test punch-ins', false, `Error: ${error.message}`);
+            }
+        }
+
+        function openCalendarTab() {
+            const iframe = document.getElementById('app-iframe');
+            try {
+                const iframeWindow = iframe.contentWindow;
+                if (iframeWindow.app) {
+                    iframeWindow.app.showView('calendar');
+                    logTest('Navigate to calendar', true, 'Successfully opened calendar view');
+                } else {
+                    logTest('Navigate to calendar', false, 'App not accessible in iframe');
+                }
+            } catch (error) {
+                logTest('Navigate to calendar', false, `Error: ${error.message}`);
+            }
+        }
+
+        function clearTestData() {
+            const iframe = document.getElementById('app-iframe');
+            try {
+                const iframeWindow = iframe.contentWindow;
+                if (iframeWindow.app && iframeWindow.localStorage) {
+                    // Clear punch-ins but keep events
+                    const originalEvents = iframeWindow.app.events;
+                    iframeWindow.app.punchIns = [];
+                    iframeWindow.app.storage.savePunchIns([]);
+
+                    // Re-render if on calendar
+                    if (iframeWindow.app.currentView === 'calendar') {
+                        iframeWindow.app.renderCalendar();
+                    }
+
+                    logTest('Clear test data', true, 'Cleared punch-ins, kept events');
+                } else {
+                    logTest('Clear test data', false, 'App not accessible in iframe');
+                }
+            } catch (error) {
+                logTest('Clear test data', false, `Error: ${error.message}`);
+            }
+        }
+
+        // Run automated tests after iframe loads
+        function runAutomatedTests() {
+            const iframe = document.getElementById('app-iframe');
+
+            // Test 1: Iframe loads successfully
+            iframe.onload = function() {
+                logTest('Application loads', true, 'Main application loaded in iframe');
+
+                // Wait a bit for app to initialize
+                setTimeout(() => {
+                    try {
+                        const iframeWindow = iframe.contentWindow;
+                        const app = iframeWindow.app;
+
+                        // Test 2: App object exists
+                        logTest('App object exists', !!app, 'Main app controller is available');
+
+                        if (app) {
+                            // Test 3: Calendar state properties
+                            logTest('Calendar state properties',
+                                app.selectedDate instanceof Date && app.currentCalendarMonth instanceof Date,
+                                'selectedDate and currentCalendarMonth are Date objects');
+
+                            // Test 4: Helper methods exist
+                            const hasHelperMethods = typeof app.isToday === 'function' &&
+                                                   typeof app.isSameDay === 'function' &&
+                                                   typeof app.getPunchInsForDate === 'function';
+                            logTest('Helper methods exist', hasHelperMethods,
+                                'isToday, isSameDay, getPunchInsForDate methods available');
+
+                            // Test 5: Calendar rendering methods exist
+                            const hasRenderMethods = typeof app.renderCalendar === 'function' &&
+                                                    typeof app.generateCalendarDays === 'function' &&
+                                                    typeof app.createCalendarDayElement === 'function';
+                            logTest('Calendar rendering methods exist', hasRenderMethods,
+                                'renderCalendar, generateCalendarDays, createCalendarDayElement methods available');
+
+                            // Test 6: Default events exist
+                            logTest('Default events loaded', app.events.length > 0,
+                                `Found ${app.events.length} events in the application`);
+
+                            // Test 7: Test helper method functionality
+                            if (app.isToday) {
+                                const today = new Date();
+                                const tomorrow = new Date(today.getTime() + 24 * 60 * 60 * 1000);
+                                const todayTest = app.isToday(today) && !app.isToday(tomorrow);
+                                logTest('isToday helper function', todayTest,
+                                    'Correctly identifies today vs other dates');
+                            }
+
+                            // Test 8: Test calendar day generation
+                            if (app.generateCalendarDays) {
+                                const days = app.generateCalendarDays();
+                                logTest('Calendar days generation', days.length === 42,
+                                    `Generated ${days.length} calendar days (expected 42)`);
+
+                                if (days.length > 0) {
+                                    logTest('Calendar starts with Sunday', days[0].getDay() === 0,
+                                        `First day is ${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][days[0].getDay()]}`);
+                                }
+                            }
+                        }
+                    } catch (error) {
+                        logTest('App initialization test', false, `Error accessing app: ${error.message}`);
+                    }
+                }, 1000);
+            };
+
+            iframe.onerror = function() {
+                logTest('Application loads', false, 'Failed to load main application');
+            };
+        }
+
+        document.addEventListener('DOMContentLoaded', runAutomatedTests);
+    </script>
+</body>
+</html>

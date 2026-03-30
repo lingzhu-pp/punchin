@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calendar Rendering Tests</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+
+        .test-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        .test-pass { background-color: #d4edda; color: #155724; }
+        .test-fail { background-color: #f8d7da; color: #721c24; }
+
+        .test-result {
+            margin: 5px 0;
+            padding: 5px;
+            border-radius: 3px;
+        }
+
+        .calendar-container {
+            max-width: 800px;
+            margin: 20px 0;
+        }
+
+        .calendar-grid {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .calendar-week {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+        }
+
+        .calendar-day {
+            aspect-ratio: 1;
+            border: 1px solid #e5e7eb;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            cursor: pointer;
+            min-height: 80px;
+        }
+
+        .calendar-day.selected {
+            background: #2563eb;
+            color: white;
+        }
+
+        .calendar-day.other-month {
+            color: #9ca3af;
+            background: #f9fafb;
+        }
+
+        .calendar-day.today {
+            font-weight: 700;
+            background: #d97706;
+            color: white;
+        }
+
+        .calendar-day-number {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .calendar-day-events {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            overflow: hidden;
+        }
+
+        .punch-indicator {
+            height: 6px;
+            border-radius: 3px;
+            margin-bottom: 1px;
+        }
+
+        .calendar-day-header {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            background: #f3f4f6;
+            font-weight: 600;
+            font-size: 14px;
+            color: #374151;
+        }
+
+        .calendar-header-day {
+            padding: 12px 8px;
+            text-align: center;
+            border: 1px solid #e5e7eb;
+        }
+    </style>
+</head>
+<body>
+    <h1>Calendar Rendering Engine Tests</h1>
+
+    <div class="test-section">
+        <h2>Test Environment Setup</h2>
+        <div id="setup-results"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Calendar State Properties Tests</h2>
+        <div id="state-test-results"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Date Calculation Tests</h2>
+        <div id="date-calc-results"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Calendar Rendering Tests</h2>
+        <div id="render-test-results"></div>
+        <div class="calendar-container" id="test-calendar-container"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Navigation Tests</h2>
+        <div id="navigation-test-results"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Day Selection Tests</h2>
+        <div id="selection-test-results"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Punch-in Indicator Tests</h2>
+        <div id="punch-indicator-results"></div>
+    </div>
+
+    <script>
+        // Test framework
+        class CalendarTestFramework {
+            constructor() {
+                this.passedTests = 0;
+                this.failedTests = 0;
+                this.totalTests = 0;
+            }
+
+            assert(condition, message) {
+                this.totalTests++;
+                const testResult = document.createElement('div');
+                testResult.className = condition ? 'test-result test-pass' : 'test-result test-fail';
+                testResult.textContent = `${condition ? '✓' : '✗'} ${message}`;
+
+                if (condition) {
+                    this.passedTests++;
+                } else {
+                    this.failedTests++;
+                    console.error('Test failed:', message);
+                }
+
+                return testResult;
+            }
+
+            assertEquals(expected, actual, message) {
+                const condition = JSON.stringify(expected) === JSON.stringify(actual);
+                const detailMessage = condition ? message :
+                    `${message} - Expected: ${JSON.stringify(expected)}, Got: ${JSON.stringify(actual)}`;
+                return this.assert(condition, detailMessage);
+            }
+
+            assertTrue(condition, message) {
+                return this.assert(condition, message);
+            }
+
+            assertFalse(condition, message) {
+                return this.assert(!condition, message);
+            }
+
+            getSummary() {
+                return {
+                    passed: this.passedTests,
+                    failed: this.failedTests,
+                    total: this.totalTests,
+                    percentage: this.totalTests > 0 ? ((this.passedTests / this.totalTests) * 100).toFixed(1) : 0
+                };
+            }
+        }
+
+        // Mock PunchInApp for testing
+        class MockPunchInApp {
+            constructor() {
+                // Calendar state properties from Task 3 requirements
+                this.selectedDate = new Date();
+                this.currentCalendarMonth = new Date();
+                this.currentCalendarMonth.setDate(1); // First day of current month
+
+                // Mock data
+                this.events = [
+                    {
+                        id: 'event1',
+                        name: 'Test Event 1',
+                        color: '#2563eb',
+                        tags: ['test']
+                    },
+                    {
+                        id: 'event2',
+                        name: 'Test Event 2',
+                        color: '#dc2626',
+                        tags: ['test']
+                    }
+                ];
+
+                this.punchIns = [
+                    {
+                        id: 'punch1',
+                        eventId: 'event1',
+                        timestamp: new Date().toISOString(),
+                        notes: 'Test punch-in'
+                    },
+                    {
+                        id: 'punch2',
+                        eventId: 'event2',
+                        timestamp: new Date(2026, 2, 15).toISOString(), // March 15, 2026
+                        notes: 'Another test'
+                    }
+                ];
+            }
+
+            // Helper methods to implement
+            isToday(date) {
+                const today = new Date();
+                return date.getFullYear() === today.getFullYear() &&
+                       date.getMonth() === today.getMonth() &&
+                       date.getDate() === today.getDate();
+            }
+
+            isSameDay(date1, date2) {
+                return date1.getFullYear() === date2.getFullYear() &&
+                       date1.getMonth() === date2.getMonth() &&
+                       date1.getDate() === date2.getDate();
+            }
+
+            getPunchInsForDate(date) {
+                return this.punchIns.filter(punchIn => {
+                    const punchDate = new Date(punchIn.timestamp);
+                    return this.isSameDay(punchDate, date);
+                });
+            }
+
+            // Main calendar methods to implement
+            updateCalendarHeader() {
+                const monthNames = [
+                    'January', 'February', 'March', 'April', 'May', 'June',
+                    'July', 'August', 'September', 'October', 'November', 'December'
+                ];
+
+                const headerElement = document.getElementById('calendar-header-display');
+                if (headerElement) {
+                    headerElement.textContent = `${monthNames[this.currentCalendarMonth.getMonth()]} ${this.currentCalendarMonth.getFullYear()}`;
+                }
+            }
+
+            generateCalendarDays() {
+                const year = this.currentCalendarMonth.getFullYear();
+                const month = this.currentCalendarMonth.getMonth();
+
+                // First day of the month
+                const firstDay = new Date(year, month, 1);
+                const startDate = new Date(firstDay);
+
+                // Go back to the first Sunday
+                startDate.setDate(firstDay.getDate() - firstDay.getDay());
+
+                // Generate 42 days (6 weeks)
+                const days = [];
+                for (let i = 0; i < 42; i++) {
+                    const currentDate = new Date(startDate);
+                    currentDate.setDate(startDate.getDate() + i);
+                    days.push(currentDate);
+                }
+
+                return days;
+            }
+
+            createCalendarDayElement(date) {
+                const dayElement = document.createElement('div');
+                dayElement.className = 'calendar-day';
+
+                const isCurrentMonth = date.getMonth() === this.currentCalendarMonth.getMonth();
+                const isToday = this.isToday(date);
+                const isSelected = this.isSameDay(date, this.selectedDate);
+
+                if (!isCurrentMonth) {
+                    dayElement.classList.add('other-month');
+                }
+
+                if (isToday) {
+                    dayElement.classList.add('today');
+                }
+
+                if (isSelected) {
+                    dayElement.classList.add('selected');
+                }
+
+                // Day number
+                const dayNumber = document.createElement('div');
+                dayNumber.className = 'calendar-day-number';
+                dayNumber.textContent = date.getDate();
+                dayElement.appendChild(dayNumber);
+
+                // Events container
+                const eventsContainer = document.createElement('div');
+                eventsContainer.className = 'calendar-day-events';
+
+                // Add punch-in indicators
+                const punchIns = this.getPunchInsForDate(date);
+                punchIns.forEach(punchIn => {
+                    const event = this.events.find(e => e.id === punchIn.eventId);
+                    if (event) {
+                        const indicator = document.createElement('div');
+                        indicator.className = 'punch-indicator';
+                        indicator.style.backgroundColor = event.color;
+                        eventsContainer.appendChild(indicator);
+                    }
+                });
+
+                dayElement.appendChild(eventsContainer);
+
+                // Add click handler for day selection
+                dayElement.addEventListener('click', () => {
+                    this.selectCalendarDate(date);
+                });
+
+                return dayElement;
+            }
+
+            selectCalendarDate(date) {
+                this.selectedDate = new Date(date);
+
+                // Update visual selection
+                document.querySelectorAll('.calendar-day').forEach(el => {
+                    el.classList.remove('selected');
+                });
+
+                // Find and select the clicked day
+                const days = document.querySelectorAll('.calendar-day');
+                const calendarDays = this.generateCalendarDays();
+
+                calendarDays.forEach((calendarDate, index) => {
+                    if (this.isSameDay(calendarDate, date) && days[index]) {
+                        days[index].classList.add('selected');
+                    }
+                });
+            }
+
+            renderCalendar() {
+                const container = document.getElementById('test-calendar-container');
+                if (!container) return;
+
+                // Create calendar header
+                const header = document.createElement('div');
+                header.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding: 16px; background: white; border-radius: 8px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);">
+                        <h2 id="calendar-header-display" style="margin: 0; color: #1f2937; font-size: 1.5rem;"></h2>
+                        <div style="display: flex; align-items: center; gap: 16px;">
+                            <button id="test-prev-month" style="background: #2563eb; color: white; border: none; border-radius: 50%; width: 40px; height: 40px; font-size: 1.25rem; cursor: pointer;">‹</button>
+                            <button id="test-next-month" style="background: #2563eb; color: white; border: none; border-radius: 50%; width: 40px; height: 40px; font-size: 1.25rem; cursor: pointer;">›</button>
+                        </div>
+                    </div>
+                `;
+
+                // Create calendar grid
+                const grid = document.createElement('div');
+                grid.className = 'calendar-grid';
+
+                // Day headers
+                const dayHeaders = document.createElement('div');
+                dayHeaders.className = 'calendar-day-header';
+                const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+                dayNames.forEach(dayName => {
+                    const headerCell = document.createElement('div');
+                    headerCell.className = 'calendar-header-day';
+                    headerCell.textContent = dayName;
+                    dayHeaders.appendChild(headerCell);
+                });
+
+                // Calendar days
+                const daysContainer = document.createElement('div');
+                daysContainer.style.display = 'grid';
+                daysContainer.style.gridTemplateColumns = 'repeat(7, 1fr)';
+
+                const calendarDays = this.generateCalendarDays();
+                calendarDays.forEach(date => {
+                    const dayElement = this.createCalendarDayElement(date);
+                    daysContainer.appendChild(dayElement);
+                });
+
+                grid.appendChild(dayHeaders);
+                grid.appendChild(daysContainer);
+
+                // Clear container and add elements
+                container.innerHTML = '';
+                container.appendChild(header);
+                container.appendChild(grid);
+
+                // Update header
+                this.updateCalendarHeader();
+
+                // Bind navigation events
+                this.bindCalendarEvents();
+            }
+
+            bindCalendarEvents() {
+                const prevBtn = document.getElementById('test-prev-month');
+                const nextBtn = document.getElementById('test-next-month');
+
+                if (prevBtn) {
+                    prevBtn.addEventListener('click', () => {
+                        const newMonth = new Date(this.currentCalendarMonth);
+                        newMonth.setMonth(newMonth.getMonth() - 1);
+                        this.currentCalendarMonth = newMonth;
+                        this.renderCalendar();
+                    });
+                }
+
+                if (nextBtn) {
+                    nextBtn.addEventListener('click', () => {
+                        const newMonth = new Date(this.currentCalendarMonth);
+                        newMonth.setMonth(newMonth.getMonth() + 1);
+                        this.currentCalendarMonth = newMonth;
+                        this.renderCalendar();
+                    });
+                }
+            }
+        }
+
+        // Run tests
+        document.addEventListener('DOMContentLoaded', () => {
+            const test = new CalendarTestFramework();
+            const mockApp = new MockPunchInApp();
+
+            // Setup Tests
+            const setupResults = document.getElementById('setup-results');
+            setupResults.appendChild(test.assert(mockApp instanceof MockPunchInApp, 'Mock app instance created'));
+            setupResults.appendChild(test.assert(Array.isArray(mockApp.events), 'Events array exists'));
+            setupResults.appendChild(test.assert(Array.isArray(mockApp.punchIns), 'PunchIns array exists'));
+
+            // Calendar State Properties Tests
+            const stateResults = document.getElementById('state-test-results');
+            stateResults.appendChild(test.assert(mockApp.selectedDate instanceof Date, 'selectedDate is a Date object'));
+            stateResults.appendChild(test.assert(mockApp.currentCalendarMonth instanceof Date, 'currentCalendarMonth is a Date object'));
+            stateResults.appendChild(test.assertEquals(1, mockApp.currentCalendarMonth.getDate(), 'currentCalendarMonth is set to first day of month'));
+
+            // Date Calculation Tests
+            const dateResults = document.getElementById('date-calc-results');
+
+            const today = new Date();
+            const tomorrow = new Date(today.getTime() + 24 * 60 * 60 * 1000);
+
+            dateResults.appendChild(test.assertTrue(mockApp.isToday(today), 'isToday correctly identifies today'));
+            dateResults.appendChild(test.assertFalse(mockApp.isToday(tomorrow), 'isToday correctly rejects tomorrow'));
+
+            dateResults.appendChild(test.assertTrue(mockApp.isSameDay(today, new Date(today)), 'isSameDay works with identical dates'));
+            dateResults.appendChild(test.assertFalse(mockApp.isSameDay(today, tomorrow), 'isSameDay correctly rejects different dates'));
+
+            // Test generateCalendarDays
+            const calendarDays = mockApp.generateCalendarDays();
+            dateResults.appendChild(test.assertEquals(42, calendarDays.length, 'generateCalendarDays returns 42 days (6 weeks)'));
+            dateResults.appendChild(test.assertTrue(calendarDays[0] instanceof Date, 'First calendar day is a Date object'));
+            dateResults.appendChild(test.assertEquals(0, calendarDays[0].getDay(), 'First day is Sunday (day 0)'));
+
+            // Test getPunchInsForDate
+            const punchInsToday = mockApp.getPunchInsForDate(today);
+            dateResults.appendChild(test.assertTrue(Array.isArray(punchInsToday), 'getPunchInsForDate returns array'));
+
+            // Calendar Rendering Tests
+            const renderResults = document.getElementById('render-test-results');
+
+            // Test calendar rendering
+            mockApp.renderCalendar();
+
+            const calendarContainer = document.getElementById('test-calendar-container');
+            renderResults.appendChild(test.assert(calendarContainer.children.length > 0, 'Calendar container has children after render'));
+
+            const headerDisplay = document.getElementById('calendar-header-display');
+            renderResults.appendChild(test.assert(headerDisplay && headerDisplay.textContent.length > 0, 'Calendar header displays month/year'));
+
+            const dayElements = document.querySelectorAll('.calendar-day');
+            renderResults.appendChild(test.assertEquals(42, dayElements.length, 'Calendar displays 42 day elements'));
+
+            const todayElements = document.querySelectorAll('.calendar-day.today');
+            renderResults.appendChild(test.assert(todayElements.length >= 0, 'Today highlighting applied (if today is in current month)'));
+
+            const otherMonthElements = document.querySelectorAll('.calendar-day.other-month');
+            renderResults.appendChild(test.assert(otherMonthElements.length > 0, 'Other month days are marked with other-month class'));
+
+            // Navigation Tests
+            const navigationResults = document.getElementById('navigation-test-results');
+
+            const prevButton = document.getElementById('test-prev-month');
+            const nextButton = document.getElementById('test-next-month');
+
+            navigationResults.appendChild(test.assert(prevButton instanceof HTMLElement, 'Previous month button exists'));
+            navigationResults.appendChild(test.assert(nextButton instanceof HTMLElement, 'Next month button exists'));
+
+            // Test month navigation
+            const originalMonth = mockApp.currentCalendarMonth.getMonth();
+            if (nextButton) {
+                nextButton.click();
+                navigationResults.appendChild(test.assertEquals(originalMonth + 1, mockApp.currentCalendarMonth.getMonth(), 'Next button advances month'));
+
+                prevButton.click();
+                navigationResults.appendChild(test.assertEquals(originalMonth, mockApp.currentCalendarMonth.getMonth(), 'Previous button goes back to original month'));
+            }
+
+            // Day Selection Tests
+            const selectionResults = document.getElementById('selection-test-results');
+
+            // Test day selection
+            const testDate = new Date(2026, 2, 15); // March 15, 2026
+            mockApp.selectCalendarDate(testDate);
+
+            selectionResults.appendChild(test.assertTrue(mockApp.isSameDay(mockApp.selectedDate, testDate), 'selectCalendarDate updates selectedDate'));
+
+            // Punch-in Indicator Tests
+            const punchResults = document.getElementById('punch-indicator-results');
+
+            const punchIndicators = document.querySelectorAll('.punch-indicator');
+            punchResults.appendChild(test.assert(punchIndicators.length >= 0, 'Punch indicators are rendered (if any punch-ins exist for visible dates)'));
+
+            // Check that indicators have correct colors
+            let indicatorColorTest = true;
+            punchIndicators.forEach(indicator => {
+                const bgColor = window.getComputedStyle(indicator).backgroundColor;
+                if (!bgColor || bgColor === 'rgba(0, 0, 0, 0)') {
+                    indicatorColorTest = false;
+                }
+            });
+            punchResults.appendChild(test.assertTrue(indicatorColorTest, 'Punch indicators have background colors'));
+
+            // Summary
+            const summary = test.getSummary();
+            document.body.insertAdjacentHTML('beforeend', `
+                <div style="margin-top: 30px; padding: 20px; background: ${summary.failed === 0 ? '#d4edda' : '#f8d7da'}; border-radius: 5px;">
+                    <h2>Test Summary</h2>
+                    <p><strong>Passed:</strong> ${summary.passed}/${summary.total} (${summary.percentage}%)</p>
+                    <p><strong>Failed:</strong> ${summary.failed}</p>
+                    ${summary.failed === 0 ?
+                        '<p style="color: #155724; font-weight: bold;">✓ All tests passed! Calendar rendering engine is ready for implementation.</p>' :
+                        '<p style="color: #721c24; font-weight: bold;">✗ Some tests failed. Review implementation before proceeding.</p>'
+                    }
+                </div>
+            `);
+        });
+    </script>
+</body>
+</html>

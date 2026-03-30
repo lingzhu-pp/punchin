@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quick Calendar Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+        .test-container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .result {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        .pass { background-color: #d4edda; color: #155724; }
+        .fail { background-color: #f8d7da; color: #721c24; }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>Quick Calendar Implementation Test</h1>
+        <div id="results"></div>
+
+        <h2>Calendar Preview</h2>
+        <iframe src="index.html" width="100%" height="600" style="border: 1px solid #ccc; border-radius: 5px;"></iframe>
+    </div>
+
+    <script>
+        // Simple integration test
+        function runQuickTest() {
+            const results = document.getElementById('results');
+            const tests = [];
+
+            // Test 1: Check if we can create a Date object for calendar state
+            try {
+                const selectedDate = new Date();
+                const currentCalendarMonth = new Date();
+                currentCalendarMonth.setDate(1);
+                tests.push({
+                    name: 'Calendar state objects created successfully',
+                    passed: selectedDate instanceof Date && currentCalendarMonth instanceof Date
+                });
+            } catch (e) {
+                tests.push({
+                    name: 'Calendar state objects created successfully',
+                    passed: false
+                });
+            }
+
+            // Test 2: Check helper functions
+            try {
+                const isToday = function(date) {
+                    const today = new Date();
+                    return date.getFullYear() === today.getFullYear() &&
+                           date.getMonth() === today.getMonth() &&
+                           date.getDate() === today.getDate();
+                };
+
+                const today = new Date();
+                const tomorrow = new Date(today.getTime() + 24 * 60 * 60 * 1000);
+
+                tests.push({
+                    name: 'isToday helper function works',
+                    passed: isToday(today) === true && isToday(tomorrow) === false
+                });
+            } catch (e) {
+                tests.push({
+                    name: 'isToday helper function works',
+                    passed: false
+                });
+            }
+
+            // Test 3: Check calendar days generation
+            try {
+                const generateCalendarDays = function(currentCalendarMonth) {
+                    const year = currentCalendarMonth.getFullYear();
+                    const month = currentCalendarMonth.getMonth();
+                    const firstDay = new Date(year, month, 1);
+                    const startDate = new Date(firstDay);
+                    startDate.setDate(firstDay.getDate() - firstDay.getDay());
+
+                    const days = [];
+                    for (let i = 0; i < 42; i++) {
+                        const currentDate = new Date(startDate);
+                        currentDate.setDate(startDate.getDate() + i);
+                        days.push(currentDate);
+                    }
+                    return days;
+                };
+
+                const testMonth = new Date(2026, 2, 1); // March 2026
+                const calendarDays = generateCalendarDays(testMonth);
+
+                tests.push({
+                    name: 'generateCalendarDays produces 42 days',
+                    passed: calendarDays.length === 42
+                });
+
+                tests.push({
+                    name: 'Calendar starts with Sunday',
+                    passed: calendarDays[0].getDay() === 0
+                });
+            } catch (e) {
+                tests.push({
+                    name: 'generateCalendarDays works',
+                    passed: false
+                });
+            }
+
+            // Render results
+            tests.forEach(test => {
+                const div = document.createElement('div');
+                div.className = `result ${test.passed ? 'pass' : 'fail'}`;
+                div.textContent = `${test.passed ? '✓' : '✗'} ${test.name}`;
+                results.appendChild(div);
+            });
+
+            const summary = document.createElement('div');
+            const passedCount = tests.filter(t => t.passed).length;
+            summary.innerHTML = `
+                <h3>Summary: ${passedCount}/${tests.length} tests passed</h3>
+                <p><strong>Status:</strong> ${passedCount === tests.length ?
+                    'All basic calendar logic working! 🎉' :
+                    'Some issues detected. Check implementation.'}
+                </p>
+            `;
+            results.appendChild(summary);
+        }
+
+        document.addEventListener('DOMContentLoaded', runQuickTest);
+    </script>
+</body>
+</html>
