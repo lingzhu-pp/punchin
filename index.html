@@ -167,6 +167,178 @@
                 min-height: 44px;
             }
         }
+
+        /* Calendar Styles */
+        .calendar-container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding: 1rem;
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+        }
+
+        .calendar-header h2 {
+            margin: 0;
+            color: var(--gray-800);
+            font-size: 1.5rem;
+        }
+
+        .month-nav {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .month-nav-btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            font-size: 1.25rem;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .month-nav-btn:hover {
+            background: var(--primary-hover);
+        }
+
+        .month-nav span {
+            font-weight: 600;
+            min-width: 150px;
+            text-align: center;
+            color: var(--gray-800);
+        }
+
+        .calendar-grid {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+
+        .calendar-week {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+        }
+
+        .calendar-day {
+            aspect-ratio: 1;
+            border: 1px solid var(--gray-200);
+            padding: 0.5rem;
+            display: flex;
+            flex-direction: column;
+            cursor: pointer;
+            transition: background 0.2s;
+            min-height: 80px;
+        }
+
+        .calendar-day:hover {
+            background: var(--gray-50);
+        }
+
+        .calendar-day.selected {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .calendar-day.other-month {
+            color: var(--gray-400);
+            background: var(--gray-50);
+        }
+
+        .calendar-day.today {
+            font-weight: 700;
+            background: var(--warning-color);
+            color: white;
+        }
+
+        .calendar-day-number {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .calendar-day-events {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            overflow: hidden;
+        }
+
+        .calendar-event-dot {
+            height: 6px;
+            border-radius: 3px;
+            margin-bottom: 1px;
+        }
+
+        .calendar-day-header {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            background: var(--gray-100);
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--gray-700);
+        }
+
+        .calendar-day-header-cell {
+            padding: 0.75rem 0.5rem;
+            text-align: center;
+            border: 1px solid var(--gray-200);
+        }
+
+        .calendar-day-detail {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+            display: none;
+        }
+
+        .calendar-day-detail.visible {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .calendar-header {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .calendar-header h2 {
+                font-size: 1.25rem;
+            }
+
+            .month-nav span {
+                min-width: 120px;
+            }
+
+            .calendar-day {
+                min-height: 60px;
+                padding: 0.25rem;
+                font-size: 0.9rem;
+            }
+
+            .month-nav-btn {
+                width: 36px;
+                height: 36px;
+                font-size: 1rem;
+            }
+        }
     </style>
 </head>
 <body>
@@ -190,12 +362,32 @@
             <section id="analytics" class="view">
                 <div id="analytics-content"></div>
             </section>
+
+            <section id="calendar" class="view">
+                <div class="calendar-container">
+                    <div class="calendar-header">
+                        <h2>Calendar View</h2>
+                        <div class="month-nav">
+                            <button class="month-nav-btn" id="prevMonth">‹</button>
+                            <span id="currentMonth">March 2026</span>
+                            <button class="month-nav-btn" id="nextMonth">›</button>
+                        </div>
+                    </div>
+                    <div class="calendar-grid" id="calendarGrid">
+                        <!-- Calendar days will be rendered here -->
+                    </div>
+                    <div class="calendar-day-detail" id="dayDetail">
+                        <!-- Day details will be shown here -->
+                    </div>
+                </div>
+            </section>
         </main>
 
         <nav class="nav">
             <button class="nav-btn active" data-view="dashboard">Dashboard</button>
             <button class="nav-btn" data-view="events">Events</button>
             <button class="nav-btn" data-view="analytics">Analytics</button>
+            <button class="nav-btn" data-view="calendar" id="calendarTab">📅 Calendar</button>
         </nav>
     </div>
 
@@ -372,6 +564,10 @@ class PunchInApp {
                     e.preventDefault();
                     this.switchView('analytics');
                     break;
+                case '4':
+                    e.preventDefault();
+                    this.switchView('calendar');
+                    break;
                 case 'Escape':
                     e.preventDefault();
                     this.switchView('dashboard');
@@ -418,6 +614,9 @@ class PunchInApp {
                 break;
             case 'analytics':
                 this.renderAnalytics();
+                break;
+            case 'calendar':
+                this.renderCalendar();
                 break;
         }
     }
@@ -1026,6 +1225,80 @@ class PunchInApp {
                 </div>
             </div>
         `;
+    }
+
+    renderCalendar() {
+        const calendarEl = document.getElementById('calendar');
+
+        // Basic calendar implementation for Task 2 - just structure
+        calendarEl.innerHTML = `
+            <div class="calendar-container">
+                <div class="calendar-header">
+                    <h2>Calendar View</h2>
+                    <div class="month-nav">
+                        <button class="month-nav-btn" id="prevMonth">‹</button>
+                        <span id="currentMonth">March 2026</span>
+                        <button class="month-nav-btn" id="nextMonth">›</button>
+                    </div>
+                </div>
+                <div class="calendar-grid" id="calendarGrid">
+                    <div class="calendar-day-header">
+                        <div class="calendar-day-header-cell">Sun</div>
+                        <div class="calendar-day-header-cell">Mon</div>
+                        <div class="calendar-day-header-cell">Tue</div>
+                        <div class="calendar-day-header-cell">Wed</div>
+                        <div class="calendar-day-header-cell">Thu</div>
+                        <div class="calendar-day-header-cell">Fri</div>
+                        <div class="calendar-day-header-cell">Sat</div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: repeat(7, 1fr);">
+                        ${Array.from({ length: 35 }, (_, i) => {
+                            const day = i - 5; // Start from Feb 26 for March 2026
+                            const isCurrentMonth = day >= 1 && day <= 31;
+                            const isOtherMonth = !isCurrentMonth;
+                            const displayDay = isCurrentMonth ? day : (day <= 0 ? 26 + day : day - 31);
+
+                            return `
+                                <div class="calendar-day ${isOtherMonth ? 'other-month' : ''} ${day === new Date().getDate() && isCurrentMonth ? 'today' : ''}">
+                                    <div class="calendar-day-number">${displayDay}</div>
+                                    <div class="calendar-day-events">
+                                        <!-- Events will be rendered here in Task 3 -->
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+                <div class="calendar-day-detail" id="dayDetail">
+                    <p>Select a day to view details</p>
+                </div>
+            </div>
+        `;
+
+        // Add click handlers for navigation buttons
+        document.getElementById('prevMonth')?.addEventListener('click', () => {
+            // Month navigation will be implemented in Task 3
+            console.log('Previous month clicked');
+        });
+
+        document.getElementById('nextMonth')?.addEventListener('click', () => {
+            // Month navigation will be implemented in Task 3
+            console.log('Next month clicked');
+        });
+
+        // Add click handlers for calendar days
+        document.querySelectorAll('.calendar-day').forEach(day => {
+            day.addEventListener('click', (e) => {
+                // Day selection will be implemented in Task 3
+                document.querySelectorAll('.calendar-day').forEach(d => d.classList.remove('selected'));
+                e.currentTarget.classList.add('selected');
+
+                const dayNumber = e.currentTarget.querySelector('.calendar-day-number').textContent;
+                const dayDetail = document.getElementById('dayDetail');
+                dayDetail.innerHTML = `<h3>Day ${dayNumber}</h3><p>Day details will be shown here in Task 3</p>`;
+                dayDetail.classList.add('visible');
+            });
+        });
     }
 
     calculateAnalytics() {
