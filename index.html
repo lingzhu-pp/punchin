@@ -1321,6 +1321,11 @@ const DEFAULT_EVENTS = [
         name: 'Office Day',
         tags: ['work'],
         color: '#2563eb'
+    },
+    {
+        name: 'Housekeeper',
+        tags: ['home', 'chores'],
+        color: '#d97706'
     }
 ];
 
@@ -1408,11 +1413,18 @@ class PunchInApp {
         this.analyticsStartDate = null;
         this.analyticsEndDate = null;
 
+        // Calendar event filter state properties
+        this.calendarEventFilter = new Set(); // Selected event IDs
+        this.sidebarVisible = false; // Sidebar visibility state
+
         // Validate and clean data
         this.validateData();
 
         // Initialize default events if needed
         this.initializeDefaultEvents();
+
+        // Initialize calendar filter state
+        this.initializeCalendarFilter();
 
         // Check storage quota
         if (!this.checkStorageQuota()) {
@@ -1521,6 +1533,11 @@ class PunchInApp {
     initializeDashboard() {
         this.bindDashboardDateEvents();
         this.updateSelectedDateDisplay();
+    }
+
+    initializeCalendarFilter() {
+        // Initialize with all events selected (default behavior)
+        this.calendarEventFilter = new Set(this.events.map(e => e.id));
     }
 
     bindDashboardDateEvents() {
