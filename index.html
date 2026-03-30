@@ -627,7 +627,203 @@
             transform: none;
         }
 
+        /* Enhanced Analytics Styles */
+        .analytics-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem;
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .analytics-header h2 {
+            margin: 0;
+            color: var(--gray-800);
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .date-range-container {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .date-range-container label {
+            font-weight: 500;
+            color: var(--gray-800);
+            white-space: nowrap;
+        }
+
+        .date-range-select {
+            padding: 0.5rem;
+            border: 1px solid var(--gray-300);
+            border-radius: var(--border-radius);
+            font-size: 0.9rem;
+            color: var(--gray-800);
+            background: white;
+            cursor: pointer;
+        }
+
+        .date-range-select:focus {
+            outline: 2px solid var(--primary-color);
+            outline-offset: 2px;
+            border-color: var(--primary-color);
+        }
+
+        .custom-date-range {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-left: 1rem;
+        }
+
+        .custom-date-range span {
+            color: var(--gray-600);
+            font-size: 0.9rem;
+        }
+
+        .temporal-analytics {
+            display: grid;
+            gap: 2rem;
+        }
+
+        .analytics-section {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            border-left: 4px solid var(--accent-color);
+        }
+
+        .analytics-section h3 {
+            margin: 0 0 1rem 0;
+            color: var(--gray-800);
+            font-size: 1.1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .weekly-pattern-chart {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .day-pattern {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 0.75rem;
+            background: var(--gray-100);
+            border-radius: var(--border-radius);
+            min-width: 80px;
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--gray-600);
+            transition: all 0.2s;
+            cursor: default;
+        }
+
+        .day-pattern.active {
+            background: var(--primary-color);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .day-pattern .day-name {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .day-pattern .day-count {
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+
+        .streaks-display {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .streak-item {
+            background: var(--gray-50);
+            border: 1px solid var(--gray-200);
+            border-radius: var(--border-radius);
+            padding: 1rem;
+            text-align: center;
+            transition: all 0.2s;
+        }
+
+        .streak-item:hover {
+            background: white;
+            border-color: var(--gray-300);
+            box-shadow: var(--shadow);
+        }
+
+        .streak-number {
+            font-size: 1.75rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 0.25rem;
+        }
+
+        .streak-label {
+            font-size: 0.9rem;
+            color: var(--gray-600);
+            font-weight: 500;
+        }
+
         @media (max-width: 768px) {
+            .analytics-header {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 1rem;
+            }
+
+            .analytics-header h2 {
+                text-align: center;
+                font-size: 1.25rem;
+            }
+
+            .date-range-container {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0.75rem;
+            }
+
+            .custom-date-range {
+                margin-left: 0;
+                justify-content: center;
+            }
+
+            .weekly-pattern-chart {
+                justify-content: center;
+            }
+
+            .day-pattern {
+                min-width: 70px;
+                padding: 0.5rem;
+            }
+
+            .streaks-display {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+                gap: 0.75rem;
+            }
+
             .calendar-header {
                 flex-direction: column;
                 gap: 1rem;
@@ -897,6 +1093,11 @@ class PunchInApp {
         this.currentCalendarMonth = new Date();
         this.currentCalendarMonth.setDate(1); // First day of current month
 
+        // Analytics state properties
+        this.analyticsDateRange = 'thisMonth'; // Default range
+        this.analyticsStartDate = null;
+        this.analyticsEndDate = null;
+
         // Validate and clean data
         this.validateData();
 
@@ -911,6 +1112,7 @@ class PunchInApp {
         this.initializeNavigation();
         this.initializeKeyboardShortcuts();
         this.initializeDashboard();
+        this.initializeAnalytics();
         this.render();
     }
 
@@ -1537,7 +1739,7 @@ class PunchInApp {
     }
 
     renderAnalytics() {
-        const analyticsEl = document.getElementById('analytics');
+        const analyticsEl = document.getElementById('analytics-content');
 
         if (this.events.length === 0 || this.punchIns.length === 0) {
             analyticsEl.innerHTML = `
@@ -1549,128 +1751,187 @@ class PunchInApp {
             return;
         }
 
+        // Get filtered data
+        const filteredPunchIns = this.getFilteredPunchIns();
+        const dateRangeText = this.getAnalyticsDateRangeText();
+
+        // Calculate existing analytics
         const analytics = this.calculateAnalytics();
 
         analyticsEl.innerHTML = `
-            <div style="margin-bottom: 2rem;">
-                <h2 style="margin-bottom: 1rem; font-size: 1.25rem;">Event Comparison</h2>
-                <div style="display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));">
-                    ${this.events.map(event => {
-                        const eventAnalytics = analytics.byEvent[event.id] || { total: 0, thisMonth: 0 };
-                        return `
+            <div class="analytics-header">
+                <h2>📊 Analytics</h2>
+                <div class="date-range-container">
+                    <label for="analyticsDateRange">Date Range:</label>
+                    <select id="analyticsDateRange" class="date-range-select">
+                        <option value="allTime" ${this.analyticsDateRange === 'allTime' ? 'selected' : ''}>All Time</option>
+                        <option value="thisWeek" ${this.analyticsDateRange === 'thisWeek' ? 'selected' : ''}>This Week</option>
+                        <option value="thisMonth" ${this.analyticsDateRange === 'thisMonth' ? 'selected' : ''}>This Month</option>
+                        <option value="last30Days" ${this.analyticsDateRange === 'last30Days' ? 'selected' : ''}>Last 30 Days</option>
+                        <option value="thisYear" ${this.analyticsDateRange === 'thisYear' ? 'selected' : ''}>This Year</option>
+                        <option value="custom" ${this.analyticsDateRange === 'custom' ? 'selected' : ''}>Custom Range</option>
+                    </select>
+                    <div id="customDateRange" class="custom-date-range" style="display: ${this.analyticsDateRange === 'custom' ? 'flex' : 'none'};">
+                        <input type="date" id="startDate" class="date-input" value="${this.analyticsStartDate ? this.analyticsStartDate.toISOString().split('T')[0] : ''}">
+                        <span>to</span>
+                        <input type="date" id="endDate" class="date-input" value="${this.analyticsEndDate ? this.analyticsEndDate.toISOString().split('T')[0] : ''}">
+                    </div>
+                </div>
+            </div>
+
+            <div style="padding: 1rem; background: var(--gray-50); border-radius: var(--border-radius); margin-bottom: 2rem; border: 1px solid var(--gray-200);">
+                <p style="margin: 0; font-weight: 500;"><strong>Showing data for:</strong> ${dateRangeText}</p>
+                <p style="margin: 0.5rem 0 0 0; color: var(--gray-600);"><strong>Punch-ins in range:</strong> ${filteredPunchIns.length} records</p>
+            </div>
+
+            <div class="temporal-analytics">
+                <div class="analytics-section">
+                    <h3>📅 Weekly Pattern</h3>
+                    <div id="weeklyPatternChart" class="weekly-pattern-chart">
+                        ${this.renderWeeklyPattern()}
+                    </div>
+                </div>
+
+                <div class="analytics-section">
+                    <h3>🔥 Streaks & Goals</h3>
+                    <div id="streaksDisplay" class="streaks-display">
+                        ${this.renderStreaksAnalytics()}
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin-top: 2rem;">
+                <div style="margin-bottom: 2rem;">
+                    <h2 style="margin-bottom: 1rem; font-size: 1.25rem;">Event Comparison</h2>
+                    <div style="display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));">
+                        ${this.events.map(event => {
+                            const eventPunchIns = filteredPunchIns.filter(p => p.eventId === event.id);
+                            const eventAnalytics = analytics.byEvent[event.id] || { total: 0, thisMonth: 0 };
+                            const filteredCount = eventPunchIns.length;
+                            return `
+                                <div style="
+                                    background: white;
+                                    padding: 1.5rem;
+                                    border-radius: var(--border-radius);
+                                    border-left: 4px solid ${event.color};
+                                    box-shadow: var(--shadow);
+                                ">
+                                    <h3 style="color: ${event.color}; margin-bottom: 0.5rem;">${event.name}</h3>
+                                    <div style="margin-bottom: 0.75rem; font-size: 0.9rem; color: var(--gray-600);">
+                                        ${event.tags.join(', ')}
+                                    </div>
+                                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; text-align: center;">
+                                        <div>
+                                            <div style="font-size: 1.5rem; font-weight: 700; color: ${event.color};">
+                                                ${filteredCount}
+                                            </div>
+                                            <div style="font-size: 0.8rem; color: var(--gray-600);">Current Range</div>
+                                        </div>
+                                        <div>
+                                            <div style="font-size: 1.5rem; font-weight: 700; color: ${event.color};">
+                                                ${eventAnalytics.total}
+                                            </div>
+                                            <div style="font-size: 0.8rem; color: var(--gray-600);">Total</div>
+                                        </div>
+                                        <div>
+                                            <div style="font-size: 1.5rem; font-weight: 700; color: ${event.color};">
+                                                ${eventAnalytics.thisMonth}
+                                            </div>
+                                            <div style="font-size: 0.8rem; color: var(--gray-600);">This Month</div>
+                                        </div>
+                                    </div>
+                                    ${filteredCount > 0 ? `
+                                        <div style="margin-top: 1rem;">
+                                            <div style="font-size: 0.8rem; color: var(--gray-600); margin-bottom: 0.25rem;">
+                                                Activity in Range
+                                            </div>
+                                            <div style="
+                                                height: 20px;
+                                                background: var(--gray-200);
+                                                border-radius: 10px;
+                                                overflow: hidden;
+                                            ">
+                                                <div style="
+                                                    height: 100%;
+                                                    background: ${event.color};
+                                                    width: ${Math.min(100, (filteredCount / Math.max(filteredPunchIns.length, 1)) * 100)}%;
+                                                    transition: width 0.3s ease;
+                                                "></div>
+                                            </div>
+                                        </div>
+                                    ` : ''}
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 2rem;">
+                    <h2 style="margin-bottom: 1rem; font-size: 1.25rem;">Tag Analytics</h2>
+                    <div style="display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+                        ${Object.entries(analytics.byTag).map(([tag, count]) => `
                             <div style="
                                 background: white;
-                                padding: 1.5rem;
+                                padding: 1rem;
                                 border-radius: var(--border-radius);
-                                border-left: 4px solid ${event.color};
                                 box-shadow: var(--shadow);
+                                text-align: center;
                             ">
-                                <h3 style="color: ${event.color}; margin-bottom: 0.5rem;">${event.name}</h3>
-                                <div style="margin-bottom: 0.75rem; font-size: 0.9rem; color: var(--gray-600);">
-                                    ${event.tags.join(', ')}
+                                <div style="font-size: 1.5rem; font-weight: 700; color: var(--primary-color);">
+                                    ${count}
                                 </div>
-                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
-                                    <div style="text-align: center;">
-                                        <div style="font-size: 1.75rem; font-weight: 700; color: ${event.color};">
-                                            ${eventAnalytics.total}
-                                        </div>
-                                        <div style="font-size: 0.9rem; color: var(--gray-600);">Total</div>
-                                    </div>
-                                    <div style="text-align: center;">
-                                        <div style="font-size: 1.75rem; font-weight: 700; color: ${event.color};">
-                                            ${eventAnalytics.thisMonth}
-                                        </div>
-                                        <div style="font-size: 0.9rem; color: var(--gray-600);">This Month</div>
-                                    </div>
+                                <div style="font-size: 0.9rem; color: var(--gray-600);">
+                                    #${tag}
                                 </div>
-                                ${eventAnalytics.total > 0 ? `
-                                    <div style="margin-top: 1rem;">
-                                        <div style="font-size: 0.8rem; color: var(--gray-600); margin-bottom: 0.25rem;">
-                                            Monthly Activity
-                                        </div>
-                                        <div style="
-                                            height: 20px;
-                                            background: var(--gray-200);
-                                            border-radius: 10px;
-                                            overflow: hidden;
-                                        ">
-                                            <div style="
-                                                height: 100%;
-                                                background: ${event.color};
-                                                width: ${Math.min(100, (eventAnalytics.thisMonth / Math.max(analytics.maxMonthlyCount, 1)) * 100)}%;
-                                                transition: width 0.3s ease;
-                                            "></div>
-                                        </div>
-                                    </div>
-                                ` : ''}
                             </div>
-                        `;
-                    }).join('')}
+                        `).join('')}
+                    </div>
                 </div>
-            </div>
 
-            <div style="margin-bottom: 2rem;">
-                <h2 style="margin-bottom: 1rem; font-size: 1.25rem;">Tag Analytics</h2>
-                <div style="display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
-                    ${Object.entries(analytics.byTag).map(([tag, count]) => `
-                        <div style="
-                            background: white;
-                            padding: 1rem;
-                            border-radius: var(--border-radius);
-                            box-shadow: var(--shadow);
-                            text-align: center;
-                        ">
-                            <div style="font-size: 1.5rem; font-weight: 700; color: var(--primary-color);">
-                                ${count}
-                            </div>
-                            <div style="font-size: 0.9rem; color: var(--gray-600);">
-                                #${tag}
-                            </div>
+                <div>
+                    <h2 style="margin-bottom: 1rem; font-size: 1.25rem;">Export Data</h2>
+                    <div style="
+                        background: white;
+                        padding: 1.5rem;
+                        border-radius: var(--border-radius);
+                        box-shadow: var(--shadow);
+                    ">
+                        <p style="margin-bottom: 1rem; color: var(--gray-600);">
+                            Download your data for backup or external analysis.
+                        </p>
+                        <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                            <button
+                                onclick="app.exportToCSV()"
+                                style="
+                                    background: var(--primary-color);
+                                    color: white;
+                                    border: none;
+                                    padding: 0.75rem 1rem;
+                                    border-radius: var(--border-radius);
+                                    cursor: pointer;
+                                    font-weight: 500;
+                                "
+                            >Export as CSV</button>
+                            <button
+                                onclick="app.exportToJSON()"
+                                style="
+                                    background: var(--gray-600);
+                                    color: white;
+                                    border: none;
+                                    padding: 0.75rem 1rem;
+                                    border-radius: var(--border-radius);
+                                    cursor: pointer;
+                                    font-weight: 500;
+                                "
+                            >Backup as JSON</button>
                         </div>
-                    `).join('')}
-                </div>
-            </div>
-
-            <div>
-                <h2 style="margin-bottom: 1rem; font-size: 1.25rem;">Export Data</h2>
-                <div style="
-                    background: white;
-                    padding: 1.5rem;
-                    border-radius: var(--border-radius);
-                    box-shadow: var(--shadow);
-                ">
-                    <p style="margin-bottom: 1rem; color: var(--gray-600);">
-                        Download your data for backup or external analysis.
-                    </p>
-                    <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
-                        <button
-                            onclick="app.exportToCSV()"
-                            style="
-                                background: var(--primary-color);
-                                color: white;
-                                border: none;
-                                padding: 0.75rem 1rem;
-                                border-radius: var(--border-radius);
-                                cursor: pointer;
-                                font-weight: 500;
-                            "
-                        >Export as CSV</button>
-                        <button
-                            onclick="app.exportToJSON()"
-                            style="
-                                background: var(--gray-600);
-                                color: white;
-                                border: none;
-                                padding: 0.75rem 1rem;
-                                border-radius: var(--border-radius);
-                                cursor: pointer;
-                                font-weight: 500;
-                            "
-                        >Backup as JSON</button>
                     </div>
                 </div>
             </div>
         `;
+
+        // Re-bind analytics events after rendering
+        this.bindAnalyticsEvents();
     }
 
     // Helper methods for calendar functionality
@@ -2066,6 +2327,251 @@ class PunchInApp {
 
         // Bind navigation events
         this.bindCalendarEvents();
+    }
+
+    // Analytics functionality
+    initializeAnalytics() {
+        this.bindAnalyticsEvents();
+        this.updateAnalyticsDateRange();
+    }
+
+    bindAnalyticsEvents() {
+        // This will be called after renderAnalytics() when the DOM elements exist
+        const dateRangeSelect = document.getElementById('analyticsDateRange');
+        const customDateRange = document.getElementById('customDateRange');
+        const startDate = document.getElementById('startDate');
+        const endDate = document.getElementById('endDate');
+
+        if (dateRangeSelect) {
+            dateRangeSelect.addEventListener('change', (e) => {
+                this.analyticsDateRange = e.target.value;
+                if (customDateRange) {
+                    customDateRange.style.display = e.target.value === 'custom' ? 'flex' : 'none';
+                }
+                this.updateAnalyticsDateRange();
+                this.renderAnalytics();
+            });
+        }
+
+        if (startDate) {
+            startDate.addEventListener('change', () => {
+                if (this.analyticsDateRange === 'custom') {
+                    this.updateAnalyticsDateRange();
+                    this.renderAnalytics();
+                }
+            });
+        }
+
+        if (endDate) {
+            endDate.addEventListener('change', () => {
+                if (this.analyticsDateRange === 'custom') {
+                    this.updateAnalyticsDateRange();
+                    this.renderAnalytics();
+                }
+            });
+        }
+    }
+
+    updateAnalyticsDateRange() {
+        const now = new Date();
+
+        switch (this.analyticsDateRange) {
+            case 'allTime':
+                this.analyticsStartDate = null;
+                this.analyticsEndDate = null;
+                break;
+            case 'thisWeek':
+                this.analyticsStartDate = new Date(now);
+                this.analyticsStartDate.setDate(now.getDate() - now.getDay());
+                this.analyticsStartDate.setHours(0, 0, 0, 0);
+                this.analyticsEndDate = new Date(now);
+                this.analyticsEndDate.setHours(23, 59, 59, 999);
+                break;
+            case 'thisMonth':
+                this.analyticsStartDate = new Date(now.getFullYear(), now.getMonth(), 1);
+                this.analyticsEndDate = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+                this.analyticsEndDate.setHours(23, 59, 59, 999);
+                break;
+            case 'last30Days':
+                this.analyticsStartDate = new Date(now);
+                this.analyticsStartDate.setDate(now.getDate() - 30);
+                this.analyticsStartDate.setHours(0, 0, 0, 0);
+                this.analyticsEndDate = new Date(now);
+                this.analyticsEndDate.setHours(23, 59, 59, 999);
+                break;
+            case 'thisYear':
+                this.analyticsStartDate = new Date(now.getFullYear(), 0, 1);
+                this.analyticsEndDate = new Date(now.getFullYear(), 11, 31);
+                this.analyticsEndDate.setHours(23, 59, 59, 999);
+                break;
+            case 'custom':
+                const startInput = document.getElementById('startDate');
+                const endInput = document.getElementById('endDate');
+                if (startInput && startInput.value) {
+                    this.analyticsStartDate = new Date(startInput.value);
+                    this.analyticsStartDate.setHours(0, 0, 0, 0);
+                }
+                if (endInput && endInput.value) {
+                    this.analyticsEndDate = new Date(endInput.value);
+                    this.analyticsEndDate.setHours(23, 59, 59, 999);
+                }
+                break;
+        }
+    }
+
+    getFilteredPunchIns() {
+        if (!this.analyticsStartDate && !this.analyticsEndDate) {
+            return this.punchIns; // All time
+        }
+
+        return this.punchIns.filter(punchIn => {
+            const punchDate = new Date(punchIn.timestamp);
+
+            if (this.analyticsStartDate && punchDate < this.analyticsStartDate) {
+                return false;
+            }
+
+            if (this.analyticsEndDate && punchDate > this.analyticsEndDate) {
+                return false;
+            }
+
+            return true;
+        });
+    }
+
+    calculateUniqueDays(punchIns) {
+        const uniqueDays = new Set();
+        punchIns.forEach(punchIn => {
+            const date = new Date(punchIn.timestamp);
+            const dayKey = `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+            uniqueDays.add(dayKey);
+        });
+        return uniqueDays.size;
+    }
+
+    getMostActiveEvent(punchIns) {
+        const eventCounts = {};
+        punchIns.forEach(punchIn => {
+            eventCounts[punchIn.eventId] = (eventCounts[punchIn.eventId] || 0) + 1;
+        });
+
+        let maxCount = 0;
+        let mostActiveEventId = null;
+
+        for (const [eventId, count] of Object.entries(eventCounts)) {
+            if (count > maxCount) {
+                maxCount = count;
+                mostActiveEventId = eventId;
+            }
+        }
+
+        return mostActiveEventId ? this.events.find(e => e.id === mostActiveEventId) : null;
+    }
+
+    renderWeeklyPattern() {
+        const filteredPunchIns = this.getFilteredPunchIns();
+        const weeklyPattern = Array(7).fill(0);
+        const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+        filteredPunchIns.forEach(punchIn => {
+            const date = new Date(punchIn.timestamp);
+            weeklyPattern[date.getDay()]++;
+        });
+
+        const maxCount = Math.max(...weeklyPattern);
+
+        return dayNames.map((day, index) => {
+            const count = weeklyPattern[index];
+            const isActive = count > 0;
+            const intensity = maxCount > 0 ? count / maxCount : 0;
+
+            return `
+                <div class="day-pattern ${isActive ? 'active' : ''}"
+                     style="${isActive ? `background-color: rgba(37, 99, 235, ${0.3 + (intensity * 0.7)})` : ''}"
+                     title="${day}: ${count} punch-ins">
+                    <div class="day-name">${day.substr(0, 3)}</div>
+                    <div class="day-count">${count}</div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    renderStreaksAnalytics() {
+        const filteredPunchIns = this.getFilteredPunchIns();
+        const uniqueDays = this.calculateUniqueDays(filteredPunchIns);
+        const totalPunchIns = filteredPunchIns.length;
+        const mostActiveEvent = this.getMostActiveEvent(filteredPunchIns);
+
+        // Calculate current streak (consecutive days with punch-ins)
+        const today = new Date();
+        let currentStreak = 0;
+        for (let i = 0; i < 30; i++) {
+            const checkDate = new Date(today);
+            checkDate.setDate(today.getDate() - i);
+
+            const hasPunchIn = filteredPunchIns.some(punchIn => {
+                const punchDate = new Date(punchIn.timestamp);
+                return punchDate.getFullYear() === checkDate.getFullYear() &&
+                       punchDate.getMonth() === checkDate.getMonth() &&
+                       punchDate.getDate() === checkDate.getDate();
+            });
+
+            if (hasPunchIn) {
+                currentStreak++;
+            } else if (i > 0) { // Don't break on first day if it's today with no punch-ins yet
+                break;
+            }
+        }
+
+        // Calculate average punch-ins per active day
+        const avgPunchInsPerDay = uniqueDays > 0 ? (totalPunchIns / uniqueDays).toFixed(1) : 0;
+
+        return `
+            <div class="streak-item">
+                <div class="streak-number">${uniqueDays}</div>
+                <div class="streak-label">Active Days</div>
+            </div>
+            <div class="streak-item">
+                <div class="streak-number">${totalPunchIns}</div>
+                <div class="streak-label">Total Punch-ins</div>
+            </div>
+            <div class="streak-item">
+                <div class="streak-number">${currentStreak}</div>
+                <div class="streak-label">Current Streak (days)</div>
+            </div>
+            <div class="streak-item">
+                <div class="streak-number">${avgPunchInsPerDay}</div>
+                <div class="streak-label">Avg per Active Day</div>
+            </div>
+            ${mostActiveEvent ? `
+                <div class="streak-item">
+                    <div class="streak-number" style="color: ${mostActiveEvent.color}">${mostActiveEvent.name}</div>
+                    <div class="streak-label">Most Active Event</div>
+                </div>
+            ` : ''}
+        `;
+    }
+
+    getAnalyticsDateRangeText() {
+        switch (this.analyticsDateRange) {
+            case 'allTime':
+                return 'All Time';
+            case 'thisWeek':
+                return 'This Week';
+            case 'thisMonth':
+                return 'This Month';
+            case 'last30Days':
+                return 'Last 30 Days';
+            case 'thisYear':
+                return 'This Year';
+            case 'custom':
+                if (this.analyticsStartDate && this.analyticsEndDate) {
+                    return `${this.analyticsStartDate.toLocaleDateString()} to ${this.analyticsEndDate.toLocaleDateString()}`;
+                }
+                return 'Custom Range (select dates)';
+            default:
+                return 'Unknown Range';
+        }
     }
 
     calculateAnalytics() {

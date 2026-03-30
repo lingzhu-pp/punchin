@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enhanced Analytics Testing</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+
+        .test-section {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .pass { color: #16a34a; font-weight: bold; }
+        .fail { color: #dc2626; font-weight: bold; }
+
+        .test-result {
+            margin: 10px 0;
+            padding: 8px;
+            border-left: 4px solid #ccc;
+            background: #f9f9f9;
+        }
+
+        .test-result.pass {
+            border-left-color: #16a34a;
+            background: #f0f9f4;
+        }
+
+        .test-result.fail {
+            border-left-color: #dc2626;
+            background: #fef2f2;
+        }
+
+        #app {
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            background: white;
+            margin-top: 20px;
+        }
+
+        /* Include basic styles for the app components */
+        .analytics-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background: white;
+            border-bottom: 1px solid #e5e7eb;
+            border-radius: 8px 8px 0 0;
+        }
+
+        .date-range-container {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .date-range-select {
+            padding: 0.5rem;
+            border: 1px solid #d1d5db;
+            border-radius: 4px;
+            background: white;
+        }
+
+        .custom-date-range {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .date-input {
+            padding: 0.5rem;
+            border: 1px solid #d1d5db;
+            border-radius: 4px;
+        }
+
+        .temporal-analytics {
+            padding: 1rem;
+        }
+
+        .analytics-section {
+            margin-bottom: 2rem;
+            background: #f9fafb;
+            padding: 1rem;
+            border-radius: 6px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .weekly-pattern-chart, .streaks-display {
+            margin-top: 1rem;
+        }
+
+        .day-pattern {
+            display: inline-block;
+            margin: 0.25rem;
+            padding: 0.5rem 0.75rem;
+            background: #e5e7eb;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+
+        .day-pattern.active {
+            background: #2563eb;
+            color: white;
+        }
+
+        .streak-item {
+            margin: 0.5rem 0;
+            padding: 0.75rem;
+            background: white;
+            border-radius: 4px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .streak-number {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #2563eb;
+        }
+
+        .streak-label {
+            font-size: 0.9rem;
+            color: #6b7280;
+        }
+
+        .manual-test-controls {
+            background: #fef3c7;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 6px;
+            border: 1px solid #f59e0b;
+        }
+
+        .test-button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 0.25rem;
+        }
+
+        .test-button:hover {
+            background: #1d4ed8;
+        }
+    </style>
+</head>
+<body>
+    <h1>Enhanced Analytics Testing - Task 6</h1>
+
+    <div class="test-section">
+        <h2>Test Configuration</h2>
+        <p>Testing enhanced analytics functionality with date range filtering and temporal analytics.</p>
+        <div id="testResults"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Manual Test Controls</h2>
+        <div class="manual-test-controls">
+            <p><strong>Manual Testing:</strong> Use these controls to test the enhanced analytics features.</p>
+            <button class="test-button" onclick="testDateRangeSelection()">Test Date Range Selection</button>
+            <button class="test-button" onclick="testWeeklyPatternDisplay()">Test Weekly Pattern</button>
+            <button class="test-button" onclick="testStreaksCalculation()">Test Streaks Calculation</button>
+            <button class="test-button" onclick="testCustomDateRange()">Test Custom Date Range</button>
+            <button class="test-button" onclick="runAllTests()">Run All Tests</button>
+        </div>
+    </div>
+
+    <!-- Mock app container for testing -->
+    <div id="app">
+        <div id="analytics" class="view active">
+            <div id="analytics-content">
+                <!-- Analytics content will be rendered here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Mock data for testing
+        const mockEvents = [
+            {
+                id: 'event_1',
+                name: 'Morning Exercise',
+                tags: ['fitness'],
+                color: '#10b981'
+            },
+            {
+                id: 'event_2',
+                name: 'Study Session',
+                tags: ['education'],
+                color: '#8b5cf6'
+            },
+            {
+                id: 'event_3',
+                name: 'Work Project',
+                tags: ['work'],
+                color: '#2563eb'
+            }
+        ];
+
+        // Generate mock punch-ins for different date ranges
+        function generateMockPunchIns() {
+            const punchIns = [];
+            const now = new Date();
+
+            // Generate punch-ins for the last 3 months
+            for (let i = 90; i >= 0; i--) {
+                const date = new Date(now);
+                date.setDate(date.getDate() - i);
+
+                // Vary the number of punch-ins per day
+                const punchInsPerDay = Math.random() < 0.7 ? Math.floor(Math.random() * 3) + 1 : 0;
+
+                for (let j = 0; j < punchInsPerDay; j++) {
+                    const punchInTime = new Date(date);
+                    punchInTime.setHours(8 + Math.floor(Math.random() * 12), Math.floor(Math.random() * 60));
+
+                    punchIns.push({
+                        id: `punch_${i}_${j}`,
+                        eventId: mockEvents[Math.floor(Math.random() * mockEvents.length)].id,
+                        timestamp: punchInTime.toISOString(),
+                        notes: Math.random() < 0.3 ? 'Test notes' : ''
+                    });
+                }
+            }
+
+            return punchIns;
+        }
+
+        const mockPunchIns = generateMockPunchIns();
+
+        // Mock app class with enhanced analytics functionality
+        class MockPunchInApp {
+            constructor() {
+                this.events = mockEvents;
+                this.punchIns = mockPunchIns;
+                this.analyticsDateRange = 'thisMonth'; // Default range
+                this.analyticsStartDate = null;
+                this.analyticsEndDate = null;
+            }
+
+            // Initialize analytics with date range filtering
+            initializeAnalytics() {
+                this.bindAnalyticsEvents();
+                this.updateAnalyticsDateRange();
+            }
+
+            // Bind event handlers for date range selection
+            bindAnalyticsEvents() {
+                const dateRangeSelect = document.getElementById('analyticsDateRange');
+                const customDateRange = document.getElementById('customDateRange');
+                const startDate = document.getElementById('startDate');
+                const endDate = document.getElementById('endDate');
+
+                if (dateRangeSelect) {
+                    dateRangeSelect.addEventListener('change', (e) => {
+                        this.analyticsDateRange = e.target.value;
+                        if (customDateRange) {
+                            customDateRange.style.display = e.target.value === 'custom' ? 'flex' : 'none';
+                        }
+                        this.updateAnalyticsDateRange();
+                        this.renderAnalytics();
+                    });
+                }
+
+                if (startDate) {
+                    startDate.addEventListener('change', () => {
+                        if (this.analyticsDateRange === 'custom') {
+                            this.updateAnalyticsDateRange();
+                            this.renderAnalytics();
+                        }
+                    });
+                }
+
+                if (endDate) {
+                    endDate.addEventListener('change', () => {
+                        if (this.analyticsDateRange === 'custom') {
+                            this.updateAnalyticsDateRange();
+                            this.renderAnalytics();
+                        }
+                    });
+                }
+            }
+
+            // Update analytics date range based on selection
+            updateAnalyticsDateRange() {
+                const now = new Date();
+
+                switch (this.analyticsDateRange) {
+                    case 'allTime':
+                        this.analyticsStartDate = null;
+                        this.analyticsEndDate = null;
+                        break;
+                    case 'thisWeek':
+                        this.analyticsStartDate = new Date(now);
+                        this.analyticsStartDate.setDate(now.getDate() - now.getDay());
+                        this.analyticsStartDate.setHours(0, 0, 0, 0);
+                        this.analyticsEndDate = new Date(now);
+                        this.analyticsEndDate.setHours(23, 59, 59, 999);
+                        break;
+                    case 'thisMonth':
+                        this.analyticsStartDate = new Date(now.getFullYear(), now.getMonth(), 1);
+                        this.analyticsEndDate = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+                        this.analyticsEndDate.setHours(23, 59, 59, 999);
+                        break;
+                    case 'last30Days':
+                        this.analyticsStartDate = new Date(now);
+                        this.analyticsStartDate.setDate(now.getDate() - 30);
+                        this.analyticsStartDate.setHours(0, 0, 0, 0);
+                        this.analyticsEndDate = new Date(now);
+                        this.analyticsEndDate.setHours(23, 59, 59, 999);
+                        break;
+                    case 'thisYear':
+                        this.analyticsStartDate = new Date(now.getFullYear(), 0, 1);
+                        this.analyticsEndDate = new Date(now.getFullYear(), 11, 31);
+                        this.analyticsEndDate.setHours(23, 59, 59, 999);
+                        break;
+                    case 'custom':
+                        const startInput = document.getElementById('startDate');
+                        const endInput = document.getElementById('endDate');
+                        if (startInput && startInput.value) {
+                            this.analyticsStartDate = new Date(startInput.value);
+                        }
+                        if (endInput && endInput.value) {
+                            this.analyticsEndDate = new Date(endInput.value);
+                            this.analyticsEndDate.setHours(23, 59, 59, 999);
+                        }
+                        break;
+                }
+            }
+
+            // Get filtered punch-ins based on date range
+            getFilteredPunchIns() {
+                if (!this.analyticsStartDate && !this.analyticsEndDate) {
+                    return this.punchIns; // All time
+                }
+
+                return this.punchIns.filter(punchIn => {
+                    const punchDate = new Date(punchIn.timestamp);
+
+                    if (this.analyticsStartDate && punchDate < this.analyticsStartDate) {
+                        return false;
+                    }
+
+                    if (this.analyticsEndDate && punchDate > this.analyticsEndDate) {
+                        return false;
+                    }
+
+                    return true;
+                });
+            }
+
+            // Calculate unique days with punch-ins
+            calculateUniqueDays(punchIns) {
+                const uniqueDays = new Set();
+                punchIns.forEach(punchIn => {
+                    const date = new Date(punchIn.timestamp);
+                    const dayKey = `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+                    uniqueDays.add(dayKey);
+                });
+                return uniqueDays.size;
+            }
+
+            // Get most active event
+            getMostActiveEvent(punchIns) {
+                const eventCounts = {};
+                punchIns.forEach(punchIn => {
+                    eventCounts[punchIn.eventId] = (eventCounts[punchIn.eventId] || 0) + 1;
+                });
+
+                let maxCount = 0;
+                let mostActiveEventId = null;
+
+                for (const [eventId, count] of Object.entries(eventCounts)) {
+                    if (count > maxCount) {
+                        maxCount = count;
+                        mostActiveEventId = eventId;
+                    }
+                }
+
+                return mostActiveEventId ? this.events.find(e => e.id === mostActiveEventId) : null;
+            }
+
+            // Render weekly pattern chart
+            renderWeeklyPattern() {
+                const filteredPunchIns = this.getFilteredPunchIns();
+                const weeklyPattern = Array(7).fill(0);
+                const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+                filteredPunchIns.forEach(punchIn => {
+                    const date = new Date(punchIn.timestamp);
+                    weeklyPattern[date.getDay()]++;
+                });
+
+                const maxCount = Math.max(...weeklyPattern);
+
+                return dayNames.map((day, index) => {
+                    const count = weeklyPattern[index];
+                    const isActive = count > 0;
+                    const intensity = maxCount > 0 ? count / maxCount : 0;
+
+                    return `
+                        <div class="day-pattern ${isActive ? 'active' : ''}"
+                             style="${isActive ? `background-color: rgba(37, 99, 235, ${0.3 + (intensity * 0.7)})` : ''}"
+                             title="${day}: ${count} punch-ins">
+                            <div>${day.substr(0, 3)}</div>
+                            <div>${count}</div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // Render streaks analytics
+            renderStreaksAnalytics() {
+                const filteredPunchIns = this.getFilteredPunchIns();
+                const uniqueDays = this.calculateUniqueDays(filteredPunchIns);
+                const totalPunchIns = filteredPunchIns.length;
+                const mostActiveEvent = this.getMostActiveEvent(filteredPunchIns);
+
+                // Calculate current streak
+                const today = new Date();
+                let currentStreak = 0;
+                for (let i = 0; i < 30; i++) {
+                    const checkDate = new Date(today);
+                    checkDate.setDate(today.getDate() - i);
+
+                    const hasPunchIn = filteredPunchIns.some(punchIn => {
+                        const punchDate = new Date(punchIn.timestamp);
+                        return punchDate.getFullYear() === checkDate.getFullYear() &&
+                               punchDate.getMonth() === checkDate.getMonth() &&
+                               punchDate.getDate() === checkDate.getDate();
+                    });
+
+                    if (hasPunchIn) {
+                        currentStreak++;
+                    } else {
+                        break;
+                    }
+                }
+
+                return `
+                    <div class="streak-item">
+                        <div class="streak-number">${uniqueDays}</div>
+                        <div class="streak-label">Active Days</div>
+                    </div>
+                    <div class="streak-item">
+                        <div class="streak-number">${totalPunchIns}</div>
+                        <div class="streak-label">Total Punch-ins</div>
+                    </div>
+                    <div class="streak-item">
+                        <div class="streak-number">${currentStreak}</div>
+                        <div class="streak-label">Current Streak (days)</div>
+                    </div>
+                    ${mostActiveEvent ? `
+                        <div class="streak-item">
+                            <div class="streak-number" style="color: ${mostActiveEvent.color}">${mostActiveEvent.name}</div>
+                            <div class="streak-label">Most Active Event</div>
+                        </div>
+                    ` : ''}
+                `;
+            }
+
+            // Main analytics render method
+            renderAnalytics() {
+                const analyticsContent = document.getElementById('analytics-content');
+                if (!analyticsContent) return;
+
+                const filteredPunchIns = this.getFilteredPunchIns();
+                const dateRangeText = this.getDateRangeText();
+
+                analyticsContent.innerHTML = `
+                    <div class="analytics-header">
+                        <h2>📊 Analytics</h2>
+                        <div class="date-range-container">
+                            <label for="analyticsDateRange">Date Range:</label>
+                            <select id="analyticsDateRange" class="date-range-select">
+                                <option value="allTime" ${this.analyticsDateRange === 'allTime' ? 'selected' : ''}>All Time</option>
+                                <option value="thisWeek" ${this.analyticsDateRange === 'thisWeek' ? 'selected' : ''}>This Week</option>
+                                <option value="thisMonth" ${this.analyticsDateRange === 'thisMonth' ? 'selected' : ''}>This Month</option>
+                                <option value="last30Days" ${this.analyticsDateRange === 'last30Days' ? 'selected' : ''}>Last 30 Days</option>
+                                <option value="thisYear" ${this.analyticsDateRange === 'thisYear' ? 'selected' : ''}>This Year</option>
+                                <option value="custom" ${this.analyticsDateRange === 'custom' ? 'selected' : ''}>Custom Range</option>
+                            </select>
+                            <div id="customDateRange" class="custom-date-range" style="display: ${this.analyticsDateRange === 'custom' ? 'flex' : 'none'};">
+                                <input type="date" id="startDate" class="date-input" value="${this.analyticsStartDate ? this.analyticsStartDate.toISOString().split('T')[0] : ''}">
+                                <span>to</span>
+                                <input type="date" id="endDate" class="date-input" value="${this.analyticsEndDate ? this.analyticsEndDate.toISOString().split('T')[0] : ''}">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="padding: 1rem; background: #f9fafb; border-bottom: 1px solid #e5e7eb;">
+                        <p><strong>Showing data for:</strong> ${dateRangeText}</p>
+                        <p><strong>Punch-ins in range:</strong> ${filteredPunchIns.length} records</p>
+                    </div>
+
+                    <div class="temporal-analytics">
+                        <div class="analytics-section">
+                            <h3>📅 Weekly Pattern</h3>
+                            <div id="weeklyPatternChart" class="weekly-pattern-chart">
+                                ${this.renderWeeklyPattern()}
+                            </div>
+                        </div>
+
+                        <div class="analytics-section">
+                            <h3>🔥 Streaks & Goals</h3>
+                            <div id="streaksDisplay" class="streaks-display">
+                                ${this.renderStreaksAnalytics()}
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                // Re-bind events after rendering
+                this.bindAnalyticsEvents();
+            }
+
+            getDateRangeText() {
+                switch (this.analyticsDateRange) {
+                    case 'allTime':
+                        return 'All Time';
+                    case 'thisWeek':
+                        return 'This Week';
+                    case 'thisMonth':
+                        return 'This Month';
+                    case 'last30Days':
+                        return 'Last 30 Days';
+                    case 'thisYear':
+                        return 'This Year';
+                    case 'custom':
+                        if (this.analyticsStartDate && this.analyticsEndDate) {
+                            return `${this.analyticsStartDate.toLocaleDateString()} to ${this.analyticsEndDate.toLocaleDateString()}`;
+                        }
+                        return 'Custom Range';
+                    default:
+                        return 'Unknown Range';
+                }
+            }
+        }
+
+        // Create mock app instance
+        const mockApp = new MockPunchInApp();
+
+        // Test functions
+        function runTest(name, testFn) {
+            try {
+                const result = testFn();
+                const resultDiv = document.createElement('div');
+                resultDiv.className = `test-result ${result ? 'pass' : 'fail'}`;
+                resultDiv.innerHTML = `<strong>${name}:</strong> <span class="${result ? 'pass' : 'fail'}">${result ? 'PASS' : 'FAIL'}</span>`;
+                document.getElementById('testResults').appendChild(resultDiv);
+                return result;
+            } catch (error) {
+                const resultDiv = document.createElement('div');
+                resultDiv.className = 'test-result fail';
+                resultDiv.innerHTML = `<strong>${name}:</strong> <span class="fail">ERROR - ${error.message}</span>`;
+                document.getElementById('testResults').appendChild(resultDiv);
+                return false;
+            }
+        }
+
+        function testAnalyticsInitialization() {
+            return runTest('Analytics Initialization', () => {
+                mockApp.initializeAnalytics();
+                return mockApp.analyticsDateRange === 'thisMonth' &&
+                       mockApp.analyticsStartDate !== null &&
+                       mockApp.analyticsEndDate !== null;
+            });
+        }
+
+        function testDateRangeFiltering() {
+            return runTest('Date Range Filtering', () => {
+                mockApp.analyticsDateRange = 'thisWeek';
+                mockApp.updateAnalyticsDateRange();
+                const filtered = mockApp.getFilteredPunchIns();
+                const allTime = mockApp.punchIns.length;
+
+                // Should have fewer records for this week than all time
+                return filtered.length <= allTime &&
+                       mockApp.analyticsStartDate !== null &&
+                       mockApp.analyticsEndDate !== null;
+            });
+        }
+
+        function testWeeklyPatternCalculation() {
+            return runTest('Weekly Pattern Calculation', () => {
+                const patternHtml = mockApp.renderWeeklyPattern();
+                return patternHtml.includes('day-pattern') &&
+                       patternHtml.includes('Sunday'.substr(0, 3)) &&
+                       patternHtml.includes('Monday'.substr(0, 3));
+            });
+        }
+
+        function testStreaksCalculation() {
+            return runTest('Streaks Calculation', () => {
+                const streaksHtml = mockApp.renderStreaksAnalytics();
+                return streaksHtml.includes('Active Days') &&
+                       streaksHtml.includes('Total Punch-ins') &&
+                       streaksHtml.includes('Current Streak');
+            });
+        }
+
+        function testAnalyticsRendering() {
+            return runTest('Analytics Rendering', () => {
+                mockApp.renderAnalytics();
+                const analyticsContent = document.getElementById('analytics-content');
+                return analyticsContent &&
+                       analyticsContent.innerHTML.includes('Weekly Pattern') &&
+                       analyticsContent.innerHTML.includes('Streaks & Goals') &&
+                       analyticsContent.innerHTML.includes('analyticsDateRange');
+            });
+        }
+
+        function testCustomDateRange() {
+            return runTest('Custom Date Range', () => {
+                mockApp.analyticsDateRange = 'custom';
+
+                // Set custom dates
+                const startDate = new Date();
+                startDate.setDate(startDate.getDate() - 7);
+                const endDate = new Date();
+
+                mockApp.analyticsStartDate = startDate;
+                mockApp.analyticsEndDate = endDate;
+
+                const filtered = mockApp.getFilteredPunchIns();
+
+                // Should only include punch-ins within the custom range
+                return filtered.every(punchIn => {
+                    const punchDate = new Date(punchIn.timestamp);
+                    return punchDate >= startDate && punchDate <= endDate;
+                });
+            });
+        }
+
+        function testHelperMethods() {
+            return runTest('Helper Methods', () => {
+                const filteredPunchIns = mockApp.getFilteredPunchIns();
+                const uniqueDays = mockApp.calculateUniqueDays(filteredPunchIns);
+                const mostActiveEvent = mockApp.getMostActiveEvent(filteredPunchIns);
+
+                return typeof uniqueDays === 'number' &&
+                       uniqueDays >= 0 &&
+                       (mostActiveEvent === null || mostActiveEvent.id);
+            });
+        }
+
+        // Manual test functions
+        function testDateRangeSelection() {
+            mockApp.renderAnalytics();
+            const select = document.getElementById('analyticsDateRange');
+            if (select) {
+                select.value = 'last30Days';
+                select.dispatchEvent(new Event('change'));
+                alert('Date range changed to "Last 30 Days". Check the analytics display.');
+            }
+        }
+
+        function testWeeklyPatternDisplay() {
+            mockApp.renderAnalytics();
+            alert('Weekly pattern should show days of the week with activity levels. Check the "Weekly Pattern" section.');
+        }
+
+        function testStreaksCalculation() {
+            mockApp.renderAnalytics();
+            alert('Streaks section should show Active Days, Total Punch-ins, Current Streak, and Most Active Event.');
+        }
+
+        function testCustomDateRange() {
+            mockApp.renderAnalytics();
+            const select = document.getElementById('analyticsDateRange');
+            if (select) {
+                select.value = 'custom';
+                select.dispatchEvent(new Event('change'));
+                alert('Custom date range inputs should now be visible. Test setting specific start and end dates.');
+            }
+        }
+
+        // Run all automated tests
+        function runAllTests() {
+            document.getElementById('testResults').innerHTML = '<h3>Test Results:</h3>';
+
+            const tests = [
+                testAnalyticsInitialization,
+                testDateRangeFiltering,
+                testWeeklyPatternCalculation,
+                testStreaksCalculation,
+                testAnalyticsRendering,
+                testCustomDateRange,
+                testHelperMethods
+            ];
+
+            let passCount = 0;
+            tests.forEach(test => {
+                if (test()) passCount++;
+            });
+
+            const resultDiv = document.createElement('div');
+            resultDiv.className = `test-result ${passCount === tests.length ? 'pass' : 'fail'}`;
+            resultDiv.innerHTML = `<strong>Overall Result:</strong> ${passCount}/${tests.length} tests passed`;
+            document.getElementById('testResults').appendChild(resultDiv);
+
+            // Initialize the analytics display
+            mockApp.renderAnalytics();
+        }
+
+        // Initialize the test
+        document.addEventListener('DOMContentLoaded', () => {
+            runAllTests();
+        });
+    </script>
+</body>
+</html>
