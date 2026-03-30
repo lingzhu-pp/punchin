@@ -119,6 +119,54 @@
             from { transform: translateX(0); opacity: 1; }
             to { transform: translateX(100%); opacity: 0; }
         }
+
+        /* Accessibility improvements */
+        button:focus,
+        input:focus {
+            outline: 2px solid var(--primary-color);
+            outline-offset: 2px;
+        }
+
+        .punch-btn:focus {
+            outline: 2px solid white;
+            outline-offset: 2px;
+        }
+
+        /* High contrast mode support */
+        @media (prefers-contrast: high) {
+            :root {
+                --gray-600: #000000;
+                --gray-800: #000000;
+            }
+
+            button {
+                border: 1px solid currentColor;
+            }
+        }
+
+        /* Reduced motion support */
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* Touch target improvements */
+        @media (pointer: coarse) {
+            .nav-btn {
+                min-height: 48px;
+            }
+
+            .punch-btn {
+                min-height: 60px;
+            }
+
+            button {
+                min-height: 44px;
+            }
+        }
     </style>
 </head>
 <body>
@@ -234,11 +282,26 @@ class StorageManager {
 class PunchInApp {
     constructor() {
         this.storage = new StorageManager();
+
+        if (!this.storage.isAvailable()) {
+            alert('This app requires localStorage support. Please use a modern browser.');
+            return;
+        }
+
         this.events = this.storage.getEvents();
         this.punchIns = this.storage.getPunchIns();
         this.currentView = 'dashboard';
 
+        // Validate and clean data
+        this.validateData();
+
+        // Check storage quota
+        if (!this.checkStorageQuota()) {
+            console.warn('Storage quota is getting high. Consider exporting and cleaning old data.');
+        }
+
         this.initializeNavigation();
+        this.initializeKeyboardShortcuts();
         this.render();
     }
 
@@ -249,6 +312,32 @@ class PunchInApp {
                 const targetView = e.target.dataset.view;
                 this.switchView(targetView);
             });
+        });
+    }
+
+    initializeKeyboardShortcuts() {
+        document.addEventListener('keydown', (e) => {
+            // Only handle shortcuts when not typing in inputs
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+
+            switch(e.key) {
+                case '1':
+                    e.preventDefault();
+                    this.switchView('dashboard');
+                    break;
+                case '2':
+                    e.preventDefault();
+                    this.switchView('events');
+                    break;
+                case '3':
+                    e.preventDefault();
+                    this.switchView('analytics');
+                    break;
+                case 'Escape':
+                    e.preventDefault();
+                    this.switchView('dashboard');
+                    break;
+            }
         });
     }
 
@@ -978,6 +1067,66 @@ class PunchInApp {
             notification.style.animation = 'slideOut 0.3s ease-in forwards';
             setTimeout(() => notification.remove(), 300);
         }, 2000);
+    }
+
+    validateData() {
+        let hasErrors = false;
+
+        // Validate events
+        this.events = this.events.filter(event => {
+            if (!event.id || !event.name) {
+                console.warn('Removing invalid event:', event);
+                hasErrors = true;
+                return false;
+            }
+            return true;
+        });
+
+        // Validate punch-ins and remove orphaned ones
+        this.punchIns = this.punchIns.filter(punchIn => {
+            if (!punchIn.id || !punchIn.eventId || !punchIn.timestamp) {
+                console.warn('Removing invalid punch-in:', punchIn);
+                hasErrors = true;
+                return false;
+            }
+
+            // Check if event still exists
+            const eventExists = this.events.some(e => e.id === punchIn.eventId);
+            if (!eventExists) {
+                console.warn('Removing orphaned punch-in:', punchIn);
+                hasErrors = true;
+                return false;
+            }
+
+            return true;
+        });
+
+        if (hasErrors) {
+            this.storage.saveEvents(this.events);
+            this.storage.savePunchIns(this.punchIns);
+            this.showNotification('Data cleanup performed', 'info');
+        }
+    }
+
+    checkStorageQuota() {
+        if (!this.storage.isAvailable()) return false;
+
+        try {
+            // Try to estimate storage usage
+            const testData = JSON.stringify(this.events) + JSON.stringify(this.punchIns);
+            const estimatedSize = new Blob([testData]).size;
+
+            // LocalStorage typically has 5-10MB limit
+            if (estimatedSize > 4 * 1024 * 1024) { // 4MB warning threshold
+                console.warn('Storage usage is high:', estimatedSize, 'bytes');
+                return false;
+            }
+
+            return true;
+        } catch (e) {
+            console.error('Storage quota check failed:', e);
+            return false;
+        }
     }
 
     exportToCSV() {
