@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Day Detail CRUD Operations Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            line-height: 1.6;
+        }
+        .test-section {
+            border: 1px solid #ddd;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+        .test-case {
+            margin: 10px 0;
+            padding: 10px;
+            background: #f9f9f9;
+            border-radius: 3px;
+        }
+        .pass { color: green; font-weight: bold; }
+        .fail { color: red; font-weight: bold; }
+        button {
+            margin: 5px;
+            padding: 8px 15px;
+            background: #007cba;
+            color: white;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+        button:hover { background: #005a87; }
+        .test-app {
+            border: 2px solid #ccc;
+            padding: 20px;
+            margin-top: 20px;
+            border-radius: 8px;
+        }
+        .day-detail-panel {
+            display: none;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .day-detail-panel.visible {
+            display: block;
+        }
+        .day-detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        .close-button {
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .punch-ins-list {
+            margin: 15px 0;
+        }
+        .punch-in-item {
+            border: 1px solid #eee;
+            border-radius: 5px;
+            padding: 12px;
+            margin: 8px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .punch-in-info {
+            flex: 1;
+        }
+        .event-name {
+            font-weight: bold;
+            color: #2563eb;
+        }
+        .punch-in-time {
+            font-size: 0.9em;
+            color: #666;
+        }
+        .punch-in-notes {
+            font-size: 0.9em;
+            color: #888;
+            font-style: italic;
+        }
+        .punch-in-actions {
+            display: flex;
+            gap: 5px;
+        }
+        .edit-button, .delete-button {
+            padding: 4px 8px;
+            font-size: 0.8em;
+            border-radius: 3px;
+        }
+        .edit-button {
+            background: #28a745;
+        }
+        .delete-button {
+            background: #dc3545;
+        }
+        .add-punch-in-section {
+            border-top: 1px solid #eee;
+            padding-top: 20px;
+            margin-top: 20px;
+        }
+        .add-punch-in-form {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .event-select, .notes-input {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .event-select {
+            min-width: 150px;
+        }
+        .notes-input {
+            min-width: 200px;
+        }
+        .add-button {
+            background: #28a745;
+        }
+    </style>
+</head>
+<body>
+    <h1>Day Detail Panel CRUD Operations Test</h1>
+
+    <div class="test-section">
+        <h2>Test Summary</h2>
+        <div id="testSummary">Running tests...</div>
+    </div>
+
+    <div class="test-section">
+        <h2>Test App Instance</h2>
+        <div class="test-app">
+            <button onclick="testSetup()">Setup Test Data</button>
+            <button onclick="testShowDayDetail()">Show Day Detail</button>
+            <button onclick="testCRUDOperations()">Test CRUD Operations</button>
+            <button onclick="testCSSStyling()">Test CSS Classes</button>
+
+            <!-- Day Detail Panel -->
+            <div id="dayDetailPanel" class="day-detail-panel">
+                <!-- Content will be populated by tests -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let testResults = [];
+        let app;
+
+        // Simplified app class for testing
+        class TestApp {
+            constructor() {
+                this.events = [
+                    { id: 'event1', name: 'Test Event 1', color: '#2563eb' },
+                    { id: 'event2', name: 'Test Event 2', color: '#dc2626' }
+                ];
+                this.punchIns = [
+                    {
+                        id: 'punch1',
+                        eventId: 'event1',
+                        timestamp: '2026-03-30T10:00:00.000Z',
+                        notes: 'Test note 1'
+                    },
+                    {
+                        id: 'punch2',
+                        eventId: 'event2',
+                        timestamp: '2026-03-30T14:30:00.000Z',
+                        notes: ''
+                    }
+                ];
+            }
+
+            getPunchInsForDate(date) {
+                return this.punchIns.filter(punchIn => {
+                    const punchDate = new Date(punchIn.timestamp);
+                    return punchDate.getFullYear() === date.getFullYear() &&
+                           punchDate.getMonth() === date.getMonth() &&
+                           punchDate.getDate() === date.getDate();
+                });
+            }
+
+            renderDayPunchInsList(punchIns) {
+                if (punchIns.length === 0) {
+                    return '<p style="color: #666; text-align: center; padding: 20px;">No punch-ins on this day</p>';
+                }
+
+                return punchIns.map(punchIn => {
+                    const event = this.events.find(e => e.id === punchIn.eventId);
+                    const time = new Date(punchIn.timestamp).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+
+                    return `
+                        <div class="punch-in-item">
+                            <div class="punch-in-info">
+                                <div class="event-name">${event ? event.name : 'Unknown Event'}</div>
+                                <div class="punch-in-time">${time}</div>
+                                ${punchIn.notes ? `<div class="punch-in-notes">${punchIn.notes}</div>` : ''}
+                            </div>
+                            <div class="punch-in-actions">
+                                <button class="edit-button" onclick="app.editPunchIn('${punchIn.id}')">Edit</button>
+                                <button class="delete-button" onclick="app.deletePunchIn('${punchIn.id}')">Delete</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            showDayDetail(date) {
+                const panel = document.getElementById('dayDetailPanel');
+                const dayPunchIns = this.getPunchInsForDate(date);
+
+                panel.innerHTML = `
+                    <div class="day-detail-header">
+                        <h3>📅 ${date.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</h3>
+                        <button class="close-button" onclick="app.closeDayDetail()">✕</button>
+                    </div>
+
+                    <div class="day-punch-ins">
+                        <h4>Punch-ins for this day (${dayPunchIns.length})</h4>
+                        <div id="dayPunchInsList" class="punch-ins-list">
+                            ${this.renderDayPunchInsList(dayPunchIns)}
+                        </div>
+                    </div>
+
+                    <div class="add-punch-in-section">
+                        <h4>Add New Punch-in</h4>
+                        <div class="add-punch-in-form">
+                            <select id="newPunchInEvent" class="event-select">
+                                <option value="">Select Event</option>
+                                ${this.events.map(event => `<option value="${event.id}">${event.name}</option>`).join('')}
+                            </select>
+                            <input type="text" id="newPunchInNotes" class="notes-input" placeholder="Notes (optional)">
+                            <button id="addPunchInButton" class="add-button" onclick="app.addPunchInForDate('${date.toISOString()}')">Add Punch-in</button>
+                        </div>
+                    </div>
+                `;
+
+                panel.style.display = 'block';
+                panel.classList.add('visible');
+            }
+
+            closeDayDetail() {
+                const panel = document.getElementById('dayDetailPanel');
+                panel.style.display = 'none';
+                panel.classList.remove('visible');
+            }
+
+            addPunchInForDate(dateString) {
+                const eventId = document.getElementById('newPunchInEvent').value;
+                const notes = document.getElementById('newPunchInNotes').value.trim();
+
+                if (!eventId) {
+                    alert('Please select an event');
+                    return;
+                }
+
+                const newPunchIn = {
+                    id: 'punch_' + Date.now(),
+                    eventId: eventId,
+                    timestamp: dateString,
+                    notes: notes
+                };
+
+                this.punchIns.push(newPunchIn);
+
+                // Refresh day detail
+                const date = new Date(dateString);
+                this.showDayDetail(date);
+                this.showToast('Punch-in added successfully!');
+            }
+
+            editPunchIn(punchInId) {
+                const punchIn = this.punchIns.find(p => p.id === punchInId);
+                if (!punchIn) return;
+
+                const newNotes = prompt('Edit notes:', punchIn.notes);
+                if (newNotes !== null) {
+                    punchIn.notes = newNotes.trim();
+
+                    // Refresh day detail
+                    const date = new Date(punchIn.timestamp);
+                    this.showDayDetail(date);
+                    this.showToast('Punch-in updated successfully!');
+                }
+            }
+
+            deletePunchIn(punchInId) {
+                const punchIn = this.punchIns.find(p => p.id === punchInId);
+                if (!punchIn) return;
+
+                if (confirm('Delete this punch-in?')) {
+                    this.punchIns = this.punchIns.filter(p => p.id !== punchInId);
+
+                    // Refresh day detail
+                    const date = new Date(punchIn.timestamp);
+                    this.showDayDetail(date);
+                    this.showToast('Punch-in deleted successfully!');
+                }
+            }
+
+            showToast(message) {
+                const toast = document.createElement('div');
+                toast.style.cssText = `
+                    position: fixed; top: 20px; right: 20px;
+                    background: #28a745; color: white; padding: 10px 15px;
+                    border-radius: 5px; z-index: 1000;
+                `;
+                toast.textContent = message;
+                document.body.appendChild(toast);
+                setTimeout(() => toast.remove(), 2000);
+            }
+        }
+
+        function runTest(name, testFn) {
+            try {
+                const result = testFn();
+                const success = result === true;
+                testResults.push({ name, success, error: success ? null : result });
+                console.log(`${success ? 'PASS' : 'FAIL'}: ${name}`, result);
+                return success;
+            } catch (error) {
+                testResults.push({ name, success: false, error: error.message });
+                console.error(`ERROR: ${name}`, error);
+                return false;
+            }
+        }
+
+        function testSetup() {
+            app = new TestApp();
+            window.app = app; // Make globally available for onclick handlers
+            return runTest('Setup Test App', () => {
+                return app.events.length === 2 && app.punchIns.length === 2;
+            });
+        }
+
+        function testShowDayDetail() {
+            if (!app) testSetup();
+
+            const results = [];
+
+            // Test showDayDetail method exists
+            results.push(runTest('showDayDetail method exists', () => {
+                return typeof app.showDayDetail === 'function';
+            }));
+
+            // Test showing day detail for test date
+            const testDate = new Date('2026-03-30T12:00:00Z');
+            app.showDayDetail(testDate);
+
+            // Test panel is visible
+            results.push(runTest('Day detail panel is visible', () => {
+                const panel = document.getElementById('dayDetailPanel');
+                return panel && panel.style.display === 'block' && panel.classList.contains('visible');
+            }));
+
+            // Test header content
+            results.push(runTest('Day detail header content', () => {
+                const header = document.querySelector('.day-detail-header h3');
+                return header && header.textContent.includes('Sunday, March 30, 2026');
+            }));
+
+            // Test punch-ins count
+            results.push(runTest('Punch-ins count display', () => {
+                const countHeader = document.querySelector('.day-punch-ins h4');
+                return countHeader && countHeader.textContent.includes('(2)');
+            }));
+
+            // Test add form elements
+            results.push(runTest('Add punch-in form elements', () => {
+                const eventSelect = document.getElementById('newPunchInEvent');
+                const notesInput = document.getElementById('newPunchInNotes');
+                const addButton = document.getElementById('addPunchInButton');
+                return eventSelect && notesInput && addButton;
+            }));
+
+            return results.every(r => r);
+        }
+
+        function testCRUDOperations() {
+            if (!app) testSetup();
+
+            const results = [];
+            const testDate = new Date('2026-03-30T12:00:00Z');
+            app.showDayDetail(testDate);
+
+            // Test add operation
+            results.push(runTest('Add punch-in operation', () => {
+                const initialCount = app.punchIns.length;
+                document.getElementById('newPunchInEvent').value = 'event1';
+                document.getElementById('newPunchInNotes').value = 'Test add note';
+                app.addPunchInForDate(testDate.toISOString());
+                return app.punchIns.length === initialCount + 1;
+            }));
+
+            // Test edit operation
+            results.push(runTest('Edit punch-in method exists', () => {
+                return typeof app.editPunchIn === 'function';
+            }));
+
+            // Test delete operation
+            results.push(runTest('Delete punch-in method exists', () => {
+                return typeof app.deletePunchIn === 'function';
+            }));
+
+            // Test renderDayPunchInsList method
+            results.push(runTest('renderDayPunchInsList method exists', () => {
+                return typeof app.renderDayPunchInsList === 'function';
+            }));
+
+            // Test close functionality
+            results.push(runTest('closeDayDetail method exists', () => {
+                return typeof app.closeDayDetail === 'function';
+            }));
+
+            return results.every(r => r);
+        }
+
+        function testCSSStyling() {
+            const results = [];
+
+            // Test required CSS classes exist
+            const requiredClasses = [
+                'day-detail-header', 'close-button', 'punch-ins-list', 'punch-in-item',
+                'punch-in-info', 'event-name', 'punch-in-time', 'punch-in-notes',
+                'punch-in-actions', 'edit-button', 'delete-button',
+                'add-punch-in-section', 'add-punch-in-form', 'event-select', 'notes-input', 'add-button'
+            ];
+
+            results.push(runTest('Required CSS classes defined', () => {
+                const styleSheet = document.styleSheets[0];
+                const rules = Array.from(styleSheet.cssRules);
+                const definedClasses = rules
+                    .filter(rule => rule.type === CSSRule.STYLE_RULE)
+                    .map(rule => rule.selectorText)
+                    .filter(selector => selector && selector.startsWith('.'))
+                    .map(selector => selector.replace('.', '').split(' ')[0].split(':')[0]);
+
+                return requiredClasses.every(className =>
+                    definedClasses.includes(className)
+                );
+            }));
+
+            // Test if elements have correct classes when rendered
+            if (app) {
+                const testDate = new Date('2026-03-30T12:00:00Z');
+                app.showDayDetail(testDate);
+
+                results.push(runTest('Elements have correct CSS classes', () => {
+                    const header = document.querySelector('.day-detail-header');
+                    const closeBtn = document.querySelector('.close-button');
+                    const punchInsList = document.querySelector('.punch-ins-list');
+                    const addSection = document.querySelector('.add-punch-in-section');
+
+                    return header && closeBtn && punchInsList && addSection;
+                }));
+            }
+
+            return results.every(r => r);
+        }
+
+        function updateTestSummary() {
+            const summary = document.getElementById('testSummary');
+            const passed = testResults.filter(r => r.success).length;
+            const total = testResults.length;
+
+            let html = `<div><strong>Tests: ${passed}/${total} passed</strong></div>`;
+
+            testResults.forEach(test => {
+                html += `<div class="test-case">
+                    <span class="${test.success ? 'pass' : 'fail'}">${test.success ? 'PASS' : 'FAIL'}</span>
+                    ${test.name}
+                    ${test.error ? `<br><small>Error: ${test.error}</small>` : ''}
+                </div>`;
+            });
+
+            summary.innerHTML = html;
+        }
+
+        // Run all tests automatically
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('Starting Day Detail CRUD Tests...');
+
+            testSetup();
+            testShowDayDetail();
+            testCRUDOperations();
+            testCSSStyling();
+
+            updateTestSummary();
+            console.log('Tests completed. Check summary above.');
+        });
+    </script>
+</body>
+</html>

@@ -437,6 +437,196 @@
             display: block;
         }
 
+        /* Day Detail Panel Styles */
+        .day-detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--gray-100);
+        }
+
+        .day-detail-header h3 {
+            margin: 0;
+            color: var(--gray-800);
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        .close-button {
+            background: var(--danger-color);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .close-button:hover {
+            background: #c53030;
+            transform: scale(1.1);
+        }
+
+        .punch-ins-list {
+            margin: 1rem 0;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .punch-in-item {
+            background: var(--gray-50);
+            border: 1px solid var(--gray-200);
+            border-radius: var(--border-radius);
+            padding: 1rem;
+            margin: 0.75rem 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.2s;
+        }
+
+        .punch-in-item:hover {
+            background: white;
+            border-color: var(--gray-300);
+            box-shadow: var(--shadow);
+        }
+
+        .punch-in-info {
+            flex: 1;
+        }
+
+        .event-name {
+            font-weight: 600;
+            font-size: 1rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .punch-in-time {
+            font-size: 0.9rem;
+            color: var(--gray-600);
+            font-weight: 500;
+        }
+
+        .punch-in-notes {
+            font-size: 0.85rem;
+            color: var(--gray-500);
+            font-style: italic;
+            margin-top: 0.25rem;
+            line-height: 1.4;
+        }
+
+        .punch-in-actions {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .edit-button, .delete-button {
+            padding: 0.375rem 0.75rem;
+            font-size: 0.8rem;
+            font-weight: 500;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .edit-button {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .edit-button:hover {
+            background: #15803d;
+            transform: translateY(-1px);
+        }
+
+        .delete-button {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        .delete-button:hover {
+            background: #dc2626;
+            transform: translateY(-1px);
+        }
+
+        .add-punch-in-section {
+            border-top: 2px solid var(--gray-100);
+            padding-top: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .add-punch-in-section h4 {
+            margin: 0 0 1rem 0;
+            color: var(--gray-800);
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .add-punch-in-form {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .event-select, .notes-input {
+            padding: 0.75rem;
+            border: 2px solid var(--gray-300);
+            border-radius: var(--border-radius);
+            font-size: 0.9rem;
+            color: var(--gray-800);
+            background: white;
+            transition: all 0.2s;
+        }
+
+        .event-select:focus, .notes-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .event-select {
+            min-width: 150px;
+        }
+
+        .notes-input {
+            min-width: 200px;
+            flex: 1;
+        }
+
+        .add-button {
+            background: var(--success-color);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.25rem;
+            border-radius: var(--border-radius);
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .add-button:hover {
+            background: #15803d;
+            transform: translateY(-1px);
+        }
+
+        .add-button:disabled {
+            background: var(--gray-400);
+            cursor: not-allowed;
+            transform: none;
+        }
+
         @media (max-width: 768px) {
             .calendar-header {
                 flex-direction: column;
@@ -461,6 +651,51 @@
                 width: 36px;
                 height: 36px;
                 font-size: 1rem;
+            }
+
+            /* Day Detail Panel Mobile Styles */
+            .day-detail-header {
+                flex-direction: column;
+                align-items: center;
+                gap: 0.75rem;
+                text-align: center;
+            }
+
+            .day-detail-header h3 {
+                font-size: 1.1rem;
+            }
+
+            .close-button {
+                align-self: flex-end;
+                margin-top: -2rem;
+            }
+
+            .add-punch-in-form {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0.75rem;
+            }
+
+            .event-select, .notes-input, .add-button {
+                width: 100%;
+                min-width: 0;
+            }
+
+            .punch-in-item {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0.75rem;
+                padding: 0.75rem;
+            }
+
+            .punch-in-actions {
+                justify-content: center;
+                margin-top: 0.5rem;
+            }
+
+            .edit-button, .delete-button {
+                padding: 0.5rem 1rem;
+                font-size: 0.9rem;
             }
         }
     </style>
@@ -1547,47 +1782,188 @@ class PunchInApp {
     }
 
     showDayDetail(date) {
-        // Update day detail panel
-        const dayDetailPanel = document.getElementById('dayDetailPanel');
-        const punchIns = this.getPunchInsForDate(date);
+        const panel = document.getElementById('dayDetailPanel');
+        const dayPunchIns = this.getPunchInsForDate(date);
 
-        if (dayDetailPanel) {
-            dayDetailPanel.innerHTML = `
-                <h3>${date.toLocaleDateString('en-US', {
-                    weekday: 'long',
-                    year: 'numeric',
-                    month: 'long',
-                    day: 'numeric'
-                })}</h3>
-                <div style="margin-top: 1rem;">
-                    ${punchIns.length === 0 ?
-                        '<p style="color: var(--gray-600);">No punch-ins on this day</p>' :
-                        `<div style="display: flex; flex-direction: column; gap: 0.75rem;">
-                            ${punchIns.map(punchIn => {
-                                const event = this.events.find(e => e.id === punchIn.eventId);
-                                const time = new Date(punchIn.timestamp).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
-                                return `
-                                    <div style="
-                                        padding: 0.75rem;
-                                        background: white;
-                                        border-radius: var(--border-radius);
-                                        border-left: 4px solid ${event ? event.color : '#ccc'};
-                                        box-shadow: var(--shadow);
-                                    ">
-                                        <div style="font-weight: 500; color: ${event ? event.color : '#666'};">
-                                            ${event ? event.name : 'Unknown Event'}
-                                        </div>
-                                        <div style="font-size: 0.9rem; color: var(--gray-600);">
-                                            ${time}${punchIn.notes ? ' • ' + punchIn.notes : ''}
-                                        </div>
-                                    </div>
-                                `;
-                            }).join('')}
-                        </div>`
-                    }
+        panel.innerHTML = `
+            <div class="day-detail-header">
+                <h3>📅 ${date.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</h3>
+                <button class="close-button" onclick="app.closeDayDetail()">✕</button>
+            </div>
+
+            <div class="day-punch-ins">
+                <h4>Punch-ins for this day (${dayPunchIns.length})</h4>
+                <div id="dayPunchInsList" class="punch-ins-list">
+                    ${this.renderDayPunchInsList(dayPunchIns)}
+                </div>
+            </div>
+
+            <div class="add-punch-in-section">
+                <h4>Add New Punch-in</h4>
+                <div class="add-punch-in-form">
+                    <select id="newPunchInEvent" class="event-select">
+                        <option value="">Select Event</option>
+                        ${this.events.map(event => `<option value="${event.id}">${event.name}</option>`).join('')}
+                    </select>
+                    <input type="text" id="newPunchInNotes" class="notes-input" placeholder="Notes (optional)">
+                    <button id="addPunchInButton" class="add-button" onclick="app.addPunchInForDate('${date.toISOString()}')">Add Punch-in</button>
+                </div>
+            </div>
+        `;
+
+        panel.style.display = 'block';
+    }
+
+    renderDayPunchInsList(punchIns) {
+        if (punchIns.length === 0) {
+            return '<p style="color: var(--gray-600); text-align: center; padding: 1rem; font-style: italic;">No punch-ins on this day</p>';
+        }
+
+        return punchIns.map(punchIn => {
+            const event = this.events.find(e => e.id === punchIn.eventId);
+            const time = new Date(punchIn.timestamp).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+
+            return `
+                <div class="punch-in-item">
+                    <div class="punch-in-info">
+                        <div class="event-name" style="color: ${event ? event.color : 'var(--gray-600)'};">
+                            ${event ? event.name : 'Unknown Event'}
+                        </div>
+                        <div class="punch-in-time">${time}</div>
+                        ${punchIn.notes ? `<div class="punch-in-notes">${punchIn.notes}</div>` : ''}
+                    </div>
+                    <div class="punch-in-actions">
+                        <button class="edit-button" onclick="app.editPunchIn('${punchIn.id}')">Edit</button>
+                        <button class="delete-button" onclick="app.deletePunchIn('${punchIn.id}')">Delete</button>
+                    </div>
                 </div>
             `;
-            dayDetailPanel.classList.add('visible');
+        }).join('');
+    }
+
+    addPunchInForDate(dateString) {
+        const eventId = document.getElementById('newPunchInEvent').value;
+        const notes = document.getElementById('newPunchInNotes').value.trim();
+
+        // Validation
+        if (!eventId) {
+            this.showNotification('Please select an event', 'error');
+            return;
+        }
+
+        const event = this.events.find(e => e.id === eventId);
+        if (!event) {
+            this.showNotification('Selected event not found', 'error');
+            return;
+        }
+
+        // Create punch-in with the specific date
+        const punchIn = new PunchIn(eventId, notes, dateString);
+        this.punchIns.push(punchIn);
+
+        // Save to storage
+        if (this.storage.savePunchIns(this.punchIns)) {
+            this.showNotification(`Punched in to ${event.name}!`, 'success');
+
+            // Clear form
+            document.getElementById('newPunchInEvent').value = '';
+            document.getElementById('newPunchInNotes').value = '';
+
+            // Refresh day detail panel
+            const date = new Date(dateString);
+            this.showDayDetail(date);
+
+            // Refresh calendar display if in calendar view
+            if (this.currentView === 'calendar') {
+                this.renderCalendar();
+            }
+        } else {
+            this.showNotification('Failed to save punch-in. Storage may be full.', 'error');
+        }
+    }
+
+    editPunchIn(punchInId) {
+        const punchIn = this.punchIns.find(p => p.id === punchInId);
+        if (!punchIn) {
+            this.showNotification('Punch-in not found', 'error');
+            return;
+        }
+
+        const currentNotes = punchIn.notes || '';
+        const newNotes = prompt('Edit notes for this punch-in:', currentNotes);
+
+        // User cancelled
+        if (newNotes === null) {
+            return;
+        }
+
+        // Update notes
+        punchIn.notes = newNotes.trim();
+
+        // Save to storage
+        if (this.storage.savePunchIns(this.punchIns)) {
+            this.showNotification('Punch-in notes updated!', 'success');
+
+            // Refresh day detail panel
+            const date = new Date(punchIn.timestamp);
+            this.showDayDetail(date);
+
+            // Refresh calendar display if in calendar view
+            if (this.currentView === 'calendar') {
+                this.renderCalendar();
+            }
+        } else {
+            this.showNotification('Failed to update punch-in', 'error');
+        }
+    }
+
+    deletePunchIn(punchInId) {
+        const punchIn = this.punchIns.find(p => p.id === punchInId);
+        if (!punchIn) {
+            this.showNotification('Punch-in not found', 'error');
+            return;
+        }
+
+        const event = this.events.find(e => e.id === punchIn.eventId);
+        const eventName = event ? event.name : 'Unknown Event';
+
+        // Confirmation
+        if (!confirm(`Delete punch-in for "${eventName}"?\n\nThis action cannot be undone.`)) {
+            return;
+        }
+
+        // Remove punch-in
+        const originalLength = this.punchIns.length;
+        this.punchIns = this.punchIns.filter(p => p.id !== punchInId);
+
+        // Verify deletion
+        if (this.punchIns.length === originalLength) {
+            this.showNotification('Failed to delete punch-in', 'error');
+            return;
+        }
+
+        // Save to storage
+        if (this.storage.savePunchIns(this.punchIns)) {
+            this.showNotification('Punch-in deleted', 'success');
+
+            // Refresh day detail panel
+            const date = new Date(punchIn.timestamp);
+            this.showDayDetail(date);
+
+            // Refresh calendar display if in calendar view
+            if (this.currentView === 'calendar') {
+                this.renderCalendar();
+            }
+        } else {
+            this.showNotification('Failed to save changes', 'error');
+        }
+    }
+
+    closeDayDetail() {
+        const panel = document.getElementById('dayDetailPanel');
+        if (panel) {
+            panel.style.display = 'none';
+            panel.classList.remove('visible');
         }
     }
 
@@ -1771,11 +2147,27 @@ class PunchInApp {
 
     showNotification(message, type = 'info') {
         const notification = document.createElement('div');
+
+        let backgroundColor;
+        switch(type) {
+            case 'success':
+                backgroundColor = 'var(--success-color)';
+                break;
+            case 'error':
+                backgroundColor = 'var(--danger-color)';
+                break;
+            case 'warning':
+                backgroundColor = 'var(--warning-color)';
+                break;
+            default:
+                backgroundColor = 'var(--primary-color)';
+        }
+
         notification.style.cssText = `
             position: fixed;
             top: 1rem;
             right: 1rem;
-            background: ${type === 'success' ? 'var(--success-color)' : 'var(--primary-color)'};
+            background: ${backgroundColor};
             color: white;
             padding: 1rem;
             border-radius: var(--border-radius);
