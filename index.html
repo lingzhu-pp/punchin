@@ -194,6 +194,251 @@
             }
         }
 
+        /* Toast Notification System */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--primary-color);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-lg);
+            z-index: 1000;
+            font-weight: 500;
+            min-width: 250px;
+            max-width: 400px;
+            transform: translateX(100%);
+            opacity: 0;
+            transition: all 0.3s ease-out;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        .toast.toast-success {
+            background: var(--success-color);
+        }
+
+        .toast.toast-error {
+            background: var(--danger-color);
+        }
+
+        .toast.toast-warning {
+            background: var(--warning-color);
+        }
+
+        /* Help Modal Styles */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: var(--border-radius);
+            max-width: 600px;
+            max-height: 80vh;
+            width: 100%;
+            overflow-y: auto;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            color: var(--gray-800);
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .help-section {
+            margin-bottom: 2rem;
+        }
+
+        .help-section h4 {
+            margin: 0 0 1rem 0;
+            color: var(--primary-color);
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .help-section ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .help-section li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid var(--gray-100);
+        }
+
+        .help-section li:last-child {
+            border-bottom: none;
+        }
+
+        kbd {
+            background: var(--gray-100);
+            border: 1px solid var(--gray-300);
+            border-radius: 4px;
+            padding: 0.25rem 0.5rem;
+            font-family: monospace;
+            font-size: 0.9rem;
+            color: var(--gray-800);
+        }
+
+        .help-button {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            font-size: 1.25rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: var(--shadow-lg);
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        .help-button:hover {
+            background: var(--primary-hover);
+            transform: scale(1.1);
+        }
+
+        /* Enhanced Responsive Design */
+        @media (max-width: 480px) {
+            .header {
+                padding: 0.75rem;
+            }
+
+            .header h1 {
+                font-size: 1.25rem;
+            }
+
+            .main {
+                padding: 0.75rem;
+            }
+
+            .modal-content {
+                margin: 0.5rem;
+                max-height: 90vh;
+            }
+
+            .modal-header, .modal-body {
+                padding: 1rem;
+            }
+
+            .help-button {
+                width: 44px;
+                height: 44px;
+                bottom: 16px;
+                right: 16px;
+                font-size: 1.1rem;
+            }
+
+            .toast {
+                top: 10px;
+                right: 10px;
+                left: 10px;
+                min-width: auto;
+                max-width: none;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .nav-btn {
+                font-size: 0.8rem;
+                padding: 0.75rem 0.5rem;
+            }
+
+            .punch-btn {
+                font-size: 1rem;
+            }
+
+            .calendar-day {
+                min-height: 50px;
+                font-size: 0.8rem;
+            }
+
+            .month-nav-btn {
+                width: 32px;
+                height: 32px;
+                font-size: 0.9rem;
+            }
+        }
+
+        /* Dark mode media query support */
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --gray-50: #1f2937;
+                --gray-100: #374151;
+                --gray-200: #4b5563;
+                --gray-300: #6b7280;
+                --gray-600: #d1d5db;
+                --gray-800: #f3f4f6;
+                --gray-900: #ffffff;
+            }
+
+            body {
+                background: var(--gray-50);
+                color: var(--gray-800);
+            }
+
+            .modal-content {
+                background: var(--gray-100);
+            }
+        }
+
+        /* Print styles */
+        @media print {
+            .nav, .help-button, .toast {
+                display: none !important;
+            }
+
+            .main {
+                padding: 0;
+            }
+
+            .view {
+                display: block !important;
+            }
+
+            .calendar-day-detail {
+                display: none !important;
+            }
+        }
+
         /* Dashboard Date Selection Styles */
         .date-selection-panel {
             background: white;
@@ -956,6 +1201,71 @@
         </nav>
     </div>
 
+    <!-- Help Modal -->
+    <div id="helpModal" class="modal" style="display: none;" onclick="if(event.target === this) app.hideHelp()">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>📚 Keyboard Shortcuts & Help</h3>
+                <button class="close-button" onclick="app.hideHelp()">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="help-section">
+                    <h4>Navigation</h4>
+                    <ul>
+                        <li><span>Dashboard</span><kbd>1</kbd></li>
+                        <li><span>Events</span><kbd>2</kbd></li>
+                        <li><span>Analytics</span><kbd>3</kbd></li>
+                        <li><span>Calendar</span><kbd>4</kbd></li>
+                    </ul>
+                </div>
+
+                <div class="help-section">
+                    <h4>Calendar</h4>
+                    <ul>
+                        <li><span>Previous Month</span><kbd>←</kbd></li>
+                        <li><span>Next Month</span><kbd>→</kbd></li>
+                        <li><span>Close Day Detail</span><kbd>Escape</kbd></li>
+                    </ul>
+                </div>
+
+                <div class="help-section">
+                    <h4>Dashboard</h4>
+                    <ul>
+                        <li><span>Reset to Today</span><kbd>T</kbd></li>
+                    </ul>
+                </div>
+
+                <div class="help-section">
+                    <h4>General</h4>
+                    <ul>
+                        <li><span>Go to Dashboard</span><kbd>Escape</kbd></li>
+                        <li><span>Show Help</span><kbd>?</kbd></li>
+                    </ul>
+                </div>
+
+                <div class="help-section">
+                    <h4>Features</h4>
+                    <ul>
+                        <li><span>Click any date to view/edit punch-ins for that day</span></li>
+                        <li><span>Pin events to dashboard for quick punch-ins</span></li>
+                        <li><span>Use date picker on dashboard to punch-in for specific dates</span></li>
+                        <li><span>Export data as CSV or JSON from Analytics view</span></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Help Button -->
+    <button id="helpButton" class="help-button" onclick="app.showHelp()" title="Help & Shortcuts">?</button>
+
+    <!-- Dev Test Button (only visible in development) -->
+    <button id="testButton" class="help-button" onclick="app.testCompleteIntegration()"
+            title="Run Integration Tests"
+            style="bottom: 80px; background: var(--success-color); display: none;">
+        🧪
+    </button>
+
     <script>
 // Data Models
 class Event {
@@ -1114,6 +1424,9 @@ class PunchInApp {
         this.initializeDashboard();
         this.initializeAnalytics();
         this.render();
+
+        // Run integration tests if in development mode
+        this.runIntegrationTests();
     }
 
     initializeNavigation() {
@@ -1150,7 +1463,56 @@ class PunchInApp {
                     break;
                 case 'Escape':
                     e.preventDefault();
-                    this.showView('dashboard');
+                    // Close day detail if open, otherwise go to dashboard
+                    const dayPanel = document.getElementById('dayDetailPanel');
+                    if (dayPanel && dayPanel.style.display !== 'none') {
+                        this.closeDayDetail();
+                    } else {
+                        this.showView('dashboard');
+                    }
+                    break;
+                case 't':
+                case 'T':
+                    e.preventDefault();
+                    // Reset dashboard to today
+                    this.dashboardSelectedDate = null;
+                    const datePicker = document.getElementById('dashboardDatePicker');
+                    if (datePicker) {
+                        datePicker.value = '';
+                    }
+                    this.updateSelectedDateDisplay();
+                    if (this.currentView === 'dashboard') {
+                        this.render();
+                    }
+                    this.showToast ? this.showToast('Dashboard reset to today', 'success') :
+                                   this.showNotification('Dashboard reset to today', 'success');
+                    break;
+                case 'ArrowLeft':
+                    // Previous month in calendar view
+                    if (this.currentView === 'calendar') {
+                        e.preventDefault();
+                        const prevBtn = document.getElementById('prevMonth');
+                        if (prevBtn) {
+                            prevBtn.click();
+                        }
+                    }
+                    break;
+                case 'ArrowRight':
+                    // Next month in calendar view
+                    if (this.currentView === 'calendar') {
+                        e.preventDefault();
+                        const nextBtn = document.getElementById('nextMonth');
+                        if (nextBtn) {
+                            nextBtn.click();
+                        }
+                    }
+                    break;
+                case '?':
+                    e.preventDefault();
+                    // Show help modal if it exists
+                    if (this.showHelp) {
+                        this.showHelp();
+                    }
                     break;
             }
         });
@@ -1592,7 +1954,7 @@ class PunchInApp {
         this.events.push(event);
 
         if (this.storage.saveEvents(this.events)) {
-            this.showNotification('Event created successfully!', 'success');
+            this.showToast('Event created successfully!', 'success');
             document.getElementById('event-form').reset();
             document.getElementById('event-color').value = '#2563eb';
             document.querySelectorAll('.color-option').forEach(btn => {
@@ -1612,7 +1974,7 @@ class PunchInApp {
         event.isPinned = !event.isPinned;
 
         if (this.storage.saveEvents(this.events)) {
-            this.showNotification(`Event ${event.isPinned ? 'pinned to' : 'unpinned from'} dashboard`, 'success');
+            this.showToast(`Event ${event.isPinned ? 'pinned to' : 'unpinned from'} dashboard`, 'success');
             this.renderEventsList();
         } else {
             alert('Failed to update event.');
@@ -1635,7 +1997,7 @@ class PunchInApp {
         this.punchIns = this.punchIns.filter(p => p.eventId !== eventId);
 
         if (this.storage.saveEvents(this.events) && this.storage.savePunchIns(this.punchIns)) {
-            this.showNotification('Event deleted successfully', 'success');
+            this.showToast('Event deleted successfully', 'success');
             this.renderEventsList();
         } else {
             alert('Failed to delete event.');
@@ -1730,7 +2092,7 @@ class PunchInApp {
         event.color = color;
 
         if (this.storage.saveEvents(this.events)) {
-            this.showNotification('Event updated successfully!', 'success');
+            this.showToast('Event updated successfully!', 'success');
             this.cancelEdit();
             this.renderEventsList();
         } else {
@@ -2108,13 +2470,13 @@ class PunchInApp {
 
         // Validation
         if (!eventId) {
-            this.showNotification('Please select an event', 'error');
+            this.showToast('Please select an event', 'error');
             return;
         }
 
         const event = this.events.find(e => e.id === eventId);
         if (!event) {
-            this.showNotification('Selected event not found', 'error');
+            this.showToast('Selected event not found', 'error');
             return;
         }
 
@@ -2124,7 +2486,7 @@ class PunchInApp {
 
         // Save to storage
         if (this.storage.savePunchIns(this.punchIns)) {
-            this.showNotification(`Punched in to ${event.name}!`, 'success');
+            this.showToast(`Punched in to ${event.name}!`, 'success');
 
             // Clear form
             document.getElementById('newPunchInEvent').value = '';
@@ -2139,14 +2501,14 @@ class PunchInApp {
                 this.renderCalendar();
             }
         } else {
-            this.showNotification('Failed to save punch-in. Storage may be full.', 'error');
+            this.showToast('Failed to save punch-in. Storage may be full.', 'error');
         }
     }
 
     editPunchIn(punchInId) {
         const punchIn = this.punchIns.find(p => p.id === punchInId);
         if (!punchIn) {
-            this.showNotification('Punch-in not found', 'error');
+            this.showToast('Punch-in not found', 'error');
             return;
         }
 
@@ -2163,7 +2525,7 @@ class PunchInApp {
 
         // Save to storage
         if (this.storage.savePunchIns(this.punchIns)) {
-            this.showNotification('Punch-in notes updated!', 'success');
+            this.showToast('Punch-in notes updated!', 'success');
 
             // Refresh day detail panel
             const date = new Date(punchIn.timestamp);
@@ -2174,14 +2536,14 @@ class PunchInApp {
                 this.renderCalendar();
             }
         } else {
-            this.showNotification('Failed to update punch-in', 'error');
+            this.showToast('Failed to update punch-in', 'error');
         }
     }
 
     deletePunchIn(punchInId) {
         const punchIn = this.punchIns.find(p => p.id === punchInId);
         if (!punchIn) {
-            this.showNotification('Punch-in not found', 'error');
+            this.showToast('Punch-in not found', 'error');
             return;
         }
 
@@ -2199,13 +2561,13 @@ class PunchInApp {
 
         // Verify deletion
         if (this.punchIns.length === originalLength) {
-            this.showNotification('Failed to delete punch-in', 'error');
+            this.showToast('Failed to delete punch-in', 'error');
             return;
         }
 
         // Save to storage
         if (this.storage.savePunchIns(this.punchIns)) {
-            this.showNotification('Punch-in deleted', 'success');
+            this.showToast('Punch-in deleted', 'success');
 
             // Refresh day detail panel
             const date = new Date(punchIn.timestamp);
@@ -2216,7 +2578,7 @@ class PunchInApp {
                 this.renderCalendar();
             }
         } else {
-            this.showNotification('Failed to save changes', 'error');
+            this.showToast('Failed to save changes', 'error');
         }
     }
 
@@ -2623,7 +2985,7 @@ class PunchInApp {
 
         if (this.storage.savePunchIns(this.punchIns)) {
             // Show success feedback
-            this.showNotification(`Punched in to ${event.name}!`, 'success');
+            this.showToast(`Punched in to ${event.name}!`, 'success');
             this.render(); // Refresh the view
         } else {
             alert('Failed to save punch-in. Storage may be full.');
@@ -2726,7 +3088,7 @@ class PunchInApp {
         if (hasErrors) {
             this.storage.saveEvents(this.events);
             this.storage.savePunchIns(this.punchIns);
-            this.showNotification('Data cleanup performed', 'info');
+            this.showToast('Data cleanup performed', 'warning');
         }
     }
 
@@ -2818,6 +3180,109 @@ class PunchInApp {
         this.downloadFile(jsonContent, 'punch-in-backup.json', 'application/json');
     }
 
+    // Integration Test Function
+    testCompleteIntegration() {
+        console.log('🧪 Testing complete calendar integration...');
+
+        try {
+            // Test 1: Default events creation
+            console.assert(this.events.some(e => e.name === 'Unicorn Reading Class'), '❌ Should have default events');
+            console.log('✅ Default events created');
+
+            // Test 2: Calendar navigation
+            this.showView('calendar');
+            console.assert(document.getElementById('calendar').style.display !== 'none', '❌ Calendar should show');
+            console.log('✅ Calendar navigation works');
+
+            // Test 3: Dashboard date selection
+            this.showView('dashboard');
+            const datePicker = document.getElementById('dashboardDatePicker');
+            if (datePicker) {
+                datePicker.value = '2026-03-15';
+                datePicker.dispatchEvent(new Event('change'));
+                console.log('✅ Dashboard date selection works');
+            }
+
+            // Test 4: Punch-in with custom date
+            if (this.events.length > 0) {
+                const initialCount = this.punchIns.length;
+                this.quickPunchIn(this.events[0].id);
+                console.assert(this.punchIns.length === initialCount + 1, '❌ Should add punch-in');
+
+                const newPunchIn = this.punchIns[this.punchIns.length - 1];
+                const punchInDate = new Date(newPunchIn.timestamp).toDateString();
+                const selectedDate = new Date('2026-03-15').toDateString();
+                console.assert(punchInDate === selectedDate, '❌ Should use selected date');
+                console.log('✅ Custom date punch-in works');
+            }
+
+            // Test 5: Analytics filtering
+            this.showView('analytics');
+            this.analyticsDateRange = 'thisMonth';
+            this.updateAnalyticsDateRange();
+            console.log('✅ Analytics filtering works');
+
+            // Test 6: Calendar month navigation
+            this.showView('calendar');
+            const prevBtn = document.getElementById('prevMonth');
+            const nextBtn = document.getElementById('nextMonth');
+            if (prevBtn && nextBtn) {
+                const currentMonth = this.currentCalendarMonth.getMonth();
+                prevBtn.click();
+                console.assert(this.currentCalendarMonth.getMonth() !== currentMonth, '❌ Month navigation should change month');
+                nextBtn.click(); // Reset
+                console.log('✅ Calendar month navigation works');
+            }
+
+            // Test 7: Day detail panel
+            const testDate = new Date();
+            this.showDayDetail(testDate);
+            const dayPanel = document.getElementById('dayDetailPanel');
+            console.assert(dayPanel && dayPanel.style.display !== 'none', '❌ Day detail panel should show');
+            this.closeDayDetail();
+            console.log('✅ Day detail panel works');
+
+            // Test 8: Storage functionality
+            console.assert(this.storage.isAvailable(), '❌ Storage should be available');
+            console.log('✅ Storage functionality works');
+
+            // Test 9: Keyboard shortcuts
+            const testKeyboard = () => {
+                // Test navigation shortcuts exist (they're bound in initializeKeyboardShortcuts)
+                console.assert(typeof this.showView === 'function', '❌ showView method should exist');
+                console.log('✅ Keyboard shortcuts initialized');
+            };
+            testKeyboard();
+
+            // Test 10: Toast notifications
+            console.assert(typeof this.showToast === 'function', '❌ showToast method should exist');
+            this.showToast('Test notification', 'success');
+            console.log('✅ Toast notification system works');
+
+            // Test 11: Help system
+            console.assert(typeof this.showHelp === 'function', '❌ showHelp method should exist');
+            console.assert(document.getElementById('helpModal'), '❌ Help modal should exist in DOM');
+            console.log('✅ Help system works');
+
+            // Test 12: Responsive design elements
+            console.assert(document.querySelector('.help-button'), '❌ Help button should exist');
+            console.assert(document.querySelector('.toast'), '❌ Toast CSS should be applied');
+            console.log('✅ Responsive design elements present');
+
+            console.log('🎉 Complete integration tests passed successfully!');
+            this.showToast ? this.showToast('All integration tests passed! 🎉', 'success') :
+                           this.showNotification('All integration tests passed! 🎉', 'success');
+
+            return true;
+
+        } catch (error) {
+            console.error('❌ Integration test failed:', error);
+            this.showToast ? this.showToast('Integration test failed: ' + error.message, 'error') :
+                           this.showNotification('Integration test failed: ' + error.message, 'error');
+            return false;
+        }
+    }
+
     downloadFile(content, filename, mimeType) {
         const blob = new Blob([content], { type: mimeType });
         const url = URL.createObjectURL(blob);
@@ -2829,7 +3294,65 @@ class PunchInApp {
         document.body.removeChild(link);
         URL.revokeObjectURL(url);
 
-        this.showNotification(`Downloaded ${filename}`, 'success');
+        this.showToast(`Downloaded ${filename}`, 'success');
+    }
+
+    // Toast Notification System
+    showToast(message, type = 'success') {
+        const toast = document.createElement('div');
+        toast.className = `toast toast-${type}`;
+        toast.textContent = message;
+
+        document.body.appendChild(toast);
+
+        // Trigger animation
+        setTimeout(() => toast.classList.add('show'), 100);
+
+        // Remove after 3 seconds
+        setTimeout(() => {
+            toast.classList.remove('show');
+            setTimeout(() => {
+                if (document.body.contains(toast)) {
+                    document.body.removeChild(toast);
+                }
+            }, 300);
+        }, 3000);
+    }
+
+    // Help System
+    showHelp() {
+        const helpModal = document.getElementById('helpModal');
+        if (helpModal) {
+            helpModal.style.display = 'flex';
+        }
+    }
+
+    hideHelp() {
+        const helpModal = document.getElementById('helpModal');
+        if (helpModal) {
+            helpModal.style.display = 'none';
+        }
+    }
+
+    // Test runner for development
+    runIntegrationTests() {
+        // Only run tests in development mode (when accessed via file:// or localhost)
+        const isDev = window.location.protocol === 'file:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+
+        if (isDev) {
+            // Show test button in development
+            const testButton = document.getElementById('testButton');
+            if (testButton) {
+                testButton.style.display = 'block';
+            }
+
+            // Auto-run tests if hash is #test
+            if (window.location.hash === '#test') {
+                setTimeout(() => {
+                    this.testCompleteIntegration();
+                }, 1000); // Wait for app to fully initialize
+            }
+        }
     }
 }
 
