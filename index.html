@@ -218,6 +218,107 @@ class StorageManager {
         }
     }
 }
+
+// Application Controller
+class PunchInApp {
+    constructor() {
+        this.storage = new StorageManager();
+        this.events = this.storage.getEvents();
+        this.punchIns = this.storage.getPunchIns();
+        this.currentView = 'dashboard';
+
+        this.initializeNavigation();
+        this.render();
+    }
+
+    initializeNavigation() {
+        const navButtons = document.querySelectorAll('.nav-btn');
+        navButtons.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const targetView = e.target.dataset.view;
+                this.switchView(targetView);
+            });
+        });
+    }
+
+    switchView(viewName) {
+        // Hide current view
+        const currentViewEl = document.querySelector('.view.active');
+        if (currentViewEl) {
+            currentViewEl.classList.remove('active');
+        }
+
+        // Show target view
+        const targetViewEl = document.getElementById(viewName);
+        if (targetViewEl) {
+            targetViewEl.classList.add('active');
+        }
+
+        // Update navigation
+        const navButtons = document.querySelectorAll('.nav-btn');
+        navButtons.forEach(btn => {
+            btn.classList.remove('active');
+            if (btn.dataset.view === viewName) {
+                btn.classList.add('active');
+            }
+        });
+
+        this.currentView = viewName;
+        this.render();
+    }
+
+    render() {
+        this.renderStatsHeader();
+
+        switch(this.currentView) {
+            case 'dashboard':
+                this.renderDashboard();
+                break;
+            case 'events':
+                this.renderEvents();
+                break;
+            case 'analytics':
+                this.renderAnalytics();
+                break;
+        }
+    }
+
+    renderStatsHeader() {
+        const statsEl = document.getElementById('stats-summary');
+        const thisMonth = this.getPunchInsThisMonth();
+        statsEl.innerHTML = `<div style="font-size: 0.9rem; color: var(--gray-600);">This month: ${thisMonth.length} punch-ins</div>`;
+    }
+
+    renderDashboard() {
+        document.getElementById('dashboard').innerHTML = '<p>Dashboard view - coming soon</p>';
+    }
+
+    renderEvents() {
+        document.getElementById('events').innerHTML = '<p>Events view - coming soon</p>';
+    }
+
+    renderAnalytics() {
+        document.getElementById('analytics').innerHTML = '<p>Analytics view - coming soon</p>';
+    }
+
+    getPunchInsThisMonth() {
+        const now = new Date();
+        const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+        return this.punchIns.filter(punch => {
+            return new Date(punch.timestamp) >= startOfMonth;
+        });
+    }
+}
+
+// Initialize app when DOM is loaded
+document.addEventListener('DOMContentLoaded', () => {
+    if (!new StorageManager().isAvailable()) {
+        alert('This app requires localStorage support. Please use a modern browser.');
+        return;
+    }
+
+    window.app = new PunchInApp();
+});
     </script>
 </body>
 </html>
