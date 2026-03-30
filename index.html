@@ -213,13 +213,49 @@ class Event {
 }
 
 class PunchIn {
-    constructor(eventId, notes = '') {
+    constructor(eventId, notes = '', customDate = null) {
         this.id = 'punch_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
         this.eventId = eventId;
-        this.timestamp = new Date().toISOString();
+
+        // Handle custom date parameter
+        if (customDate) {
+            // If customDate is a string, use it directly (assume it's a valid ISO string)
+            if (typeof customDate === 'string') {
+                this.timestamp = customDate;
+            } else if (customDate instanceof Date) {
+                // If it's a Date object, convert to ISO string
+                this.timestamp = customDate.toISOString();
+            } else {
+                // Fallback to current time for invalid customDate
+                this.timestamp = new Date().toISOString();
+            }
+        } else {
+            // Default behavior - use current time
+            this.timestamp = new Date().toISOString();
+        }
+
         this.notes = notes;
     }
 }
+
+// Default events configuration
+const DEFAULT_EVENTS = [
+    {
+        name: 'Unicorn Reading Class',
+        tags: ['education'],
+        color: '#8b5cf6'
+    },
+    {
+        name: 'DC Class',
+        tags: ['fitness'],
+        color: '#10b981'
+    },
+    {
+        name: 'Office Day',
+        tags: ['work'],
+        color: '#2563eb'
+    }
+];
 
 // Storage Manager
 class StorageManager {
@@ -294,6 +330,9 @@ class PunchInApp {
 
         // Validate and clean data
         this.validateData();
+
+        // Initialize default events if needed
+        this.initializeDefaultEvents();
 
         // Check storage quota
         if (!this.checkStorageQuota()) {
@@ -1105,6 +1144,36 @@ class PunchInApp {
             this.storage.saveEvents(this.events);
             this.storage.savePunchIns(this.punchIns);
             this.showNotification('Data cleanup performed', 'info');
+        }
+    }
+
+    initializeDefaultEvents() {
+        let defaultEventsCreated = false;
+
+        DEFAULT_EVENTS.forEach(defaultEventConfig => {
+            // Check if an event with this name already exists
+            const existingEvent = this.events.find(event =>
+                event.name.toLowerCase() === defaultEventConfig.name.toLowerCase()
+            );
+
+            if (!existingEvent) {
+                // Create new default event
+                const event = new Event(
+                    defaultEventConfig.name,
+                    defaultEventConfig.tags,
+                    defaultEventConfig.color
+                );
+                // Auto-pin default events to dashboard
+                event.isPinned = true;
+                this.events.push(event);
+                defaultEventsCreated = true;
+            }
+        });
+
+        // Save events if any defaults were created
+        if (defaultEventsCreated) {
+            this.storage.saveEvents(this.events);
+            console.log('Default events initialized and pinned to dashboard');
         }
     }
 
