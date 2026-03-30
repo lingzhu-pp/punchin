@@ -764,7 +764,169 @@ class PunchInApp {
     }
 
     renderAnalytics() {
-        document.getElementById('analytics').innerHTML = '<p>Analytics view - coming soon</p>';
+        const analyticsEl = document.getElementById('analytics');
+
+        if (this.events.length === 0 || this.punchIns.length === 0) {
+            analyticsEl.innerHTML = `
+                <div style="text-align: center; padding: 2rem; color: var(--gray-600);">
+                    <h2 style="margin-bottom: 1rem;">No Data Yet</h2>
+                    <p>Create some events and record punch-ins to see analytics!</p>
+                </div>
+            `;
+            return;
+        }
+
+        const analytics = this.calculateAnalytics();
+
+        analyticsEl.innerHTML = `
+            <div style="margin-bottom: 2rem;">
+                <h2 style="margin-bottom: 1rem; font-size: 1.25rem;">Event Comparison</h2>
+                <div style="display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));">
+                    ${this.events.map(event => {
+                        const eventAnalytics = analytics.byEvent[event.id] || { total: 0, thisMonth: 0 };
+                        return `
+                            <div style="
+                                background: white;
+                                padding: 1.5rem;
+                                border-radius: var(--border-radius);
+                                border-left: 4px solid ${event.color};
+                                box-shadow: var(--shadow);
+                            ">
+                                <h3 style="color: ${event.color}; margin-bottom: 0.5rem;">${event.name}</h3>
+                                <div style="margin-bottom: 0.75rem; font-size: 0.9rem; color: var(--gray-600);">
+                                    ${event.tags.join(', ')}
+                                </div>
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                                    <div style="text-align: center;">
+                                        <div style="font-size: 1.75rem; font-weight: 700; color: ${event.color};">
+                                            ${eventAnalytics.total}
+                                        </div>
+                                        <div style="font-size: 0.9rem; color: var(--gray-600);">Total</div>
+                                    </div>
+                                    <div style="text-align: center;">
+                                        <div style="font-size: 1.75rem; font-weight: 700; color: ${event.color};">
+                                            ${eventAnalytics.thisMonth}
+                                        </div>
+                                        <div style="font-size: 0.9rem; color: var(--gray-600);">This Month</div>
+                                    </div>
+                                </div>
+                                ${eventAnalytics.total > 0 ? `
+                                    <div style="margin-top: 1rem;">
+                                        <div style="font-size: 0.8rem; color: var(--gray-600); margin-bottom: 0.25rem;">
+                                            Monthly Activity
+                                        </div>
+                                        <div style="
+                                            height: 20px;
+                                            background: var(--gray-200);
+                                            border-radius: 10px;
+                                            overflow: hidden;
+                                        ">
+                                            <div style="
+                                                height: 100%;
+                                                background: ${event.color};
+                                                width: ${Math.min(100, (eventAnalytics.thisMonth / Math.max(analytics.maxMonthlyCount, 1)) * 100)}%;
+                                                transition: width 0.3s ease;
+                                            "></div>
+                                        </div>
+                                    </div>
+                                ` : ''}
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            </div>
+
+            <div style="margin-bottom: 2rem;">
+                <h2 style="margin-bottom: 1rem; font-size: 1.25rem;">Tag Analytics</h2>
+                <div style="display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+                    ${Object.entries(analytics.byTag).map(([tag, count]) => `
+                        <div style="
+                            background: white;
+                            padding: 1rem;
+                            border-radius: var(--border-radius);
+                            box-shadow: var(--shadow);
+                            text-align: center;
+                        ">
+                            <div style="font-size: 1.5rem; font-weight: 700; color: var(--primary-color);">
+                                ${count}
+                            </div>
+                            <div style="font-size: 0.9rem; color: var(--gray-600);">
+                                #${tag}
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+
+            <div>
+                <h2 style="margin-bottom: 1rem; font-size: 1.25rem;">Export Data</h2>
+                <div style="
+                    background: white;
+                    padding: 1.5rem;
+                    border-radius: var(--border-radius);
+                    box-shadow: var(--shadow);
+                ">
+                    <p style="margin-bottom: 1rem; color: var(--gray-600);">
+                        Download your data for backup or external analysis.
+                    </p>
+                    <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                        <button
+                            onclick="app.exportToCSV()"
+                            style="
+                                background: var(--primary-color);
+                                color: white;
+                                border: none;
+                                padding: 0.75rem 1rem;
+                                border-radius: var(--border-radius);
+                                cursor: pointer;
+                                font-weight: 500;
+                            "
+                        >Export as CSV</button>
+                        <button
+                            onclick="app.exportToJSON()"
+                            style="
+                                background: var(--gray-600);
+                                color: white;
+                                border: none;
+                                padding: 0.75rem 1rem;
+                                border-radius: var(--border-radius);
+                                cursor: pointer;
+                                font-weight: 500;
+                            "
+                        >Backup as JSON</button>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    calculateAnalytics() {
+        const byEvent = {};
+        const byTag = {};
+        const thisMonth = this.getPunchInsThisMonth();
+
+        // Initialize event analytics
+        this.events.forEach(event => {
+            byEvent[event.id] = {
+                total: this.punchIns.filter(p => p.eventId === event.id).length,
+                thisMonth: thisMonth.filter(p => p.eventId === event.id).length
+            };
+        });
+
+        // Calculate tag analytics
+        this.punchIns.forEach(punchIn => {
+            const event = this.events.find(e => e.id === punchIn.eventId);
+            if (event) {
+                event.tags.forEach(tag => {
+                    byTag[tag] = (byTag[tag] || 0) + 1;
+                });
+            }
+        });
+
+        // Find max monthly count for progress bars
+        const maxMonthlyCount = Math.max(...Object.values(byEvent).map(e => e.thisMonth), 1);
+
+        return { byEvent, byTag, maxMonthlyCount };
     }
 
     getPunchInsThisMonth() {
@@ -816,6 +978,57 @@ class PunchInApp {
             notification.style.animation = 'slideOut 0.3s ease-in forwards';
             setTimeout(() => notification.remove(), 300);
         }, 2000);
+    }
+
+    exportToCSV() {
+        if (this.punchIns.length === 0) {
+            alert('No data to export.');
+            return;
+        }
+
+        const headers = ['Date', 'Time', 'Event', 'Tags', 'Notes'];
+        const rows = this.punchIns.map(punchIn => {
+            const event = this.events.find(e => e.id === punchIn.eventId);
+            const date = new Date(punchIn.timestamp);
+            return [
+                date.toLocaleDateString(),
+                date.toLocaleTimeString(),
+                event ? event.name : 'Unknown Event',
+                event ? event.tags.join('; ') : '',
+                punchIn.notes || ''
+            ];
+        });
+
+        const csvContent = [headers, ...rows]
+            .map(row => row.map(cell => `"${cell}"`).join(','))
+            .join('\n');
+
+        this.downloadFile(csvContent, 'punch-in-records.csv', 'text/csv');
+    }
+
+    exportToJSON() {
+        const data = {
+            exportDate: new Date().toISOString(),
+            events: this.events,
+            punchIns: this.punchIns
+        };
+
+        const jsonContent = JSON.stringify(data, null, 2);
+        this.downloadFile(jsonContent, 'punch-in-backup.json', 'application/json');
+    }
+
+    downloadFile(content, filename, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+
+        this.showNotification(`Downloaded ${filename}`, 'success');
     }
 }
 
