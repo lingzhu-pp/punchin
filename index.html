@@ -108,6 +108,17 @@
                 border-right: 1px solid var(--gray-200);
             }
         }
+
+        /* Notifications */
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes slideOut {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(100%); opacity: 0; }
+        }
     </style>
 </head>
 <body>
@@ -290,7 +301,105 @@ class PunchInApp {
     }
 
     renderDashboard() {
-        document.getElementById('dashboard').innerHTML = '<p>Dashboard view - coming soon</p>';
+        const pinnedEvents = this.events.filter(event => event.isPinned);
+        const quickPunchesEl = document.getElementById('quick-punches');
+        const recentActivityEl = document.getElementById('recent-activity');
+
+        // Quick punch-in buttons
+        if (pinnedEvents.length > 0) {
+            quickPunchesEl.innerHTML = `
+                <h2 style="margin-bottom: 1rem; font-size: 1.25rem;">Quick Punch-In</h2>
+                <div style="display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+                    ${pinnedEvents.map(event => `
+                        <button
+                            class="punch-btn"
+                            data-event-id="${event.id}"
+                            style="
+                                padding: 1rem;
+                                background: ${event.color};
+                                color: white;
+                                border: none;
+                                border-radius: var(--border-radius);
+                                font-weight: 600;
+                                font-size: 1.1rem;
+                                cursor: pointer;
+                                transition: transform 0.1s;
+                                box-shadow: var(--shadow);
+                            "
+                            onmouseover="this.style.transform='scale(1.02)'"
+                            onmouseout="this.style.transform='scale(1)'"
+                        >
+                            ${event.name}
+                            <div style="font-size: 0.9rem; margin-top: 0.25rem; opacity: 0.9;">
+                                ${event.tags.join(', ')}
+                            </div>
+                        </button>
+                    `).join('')}
+                </div>
+            `;
+
+            // Add click handlers
+            document.querySelectorAll('.punch-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const eventId = e.currentTarget.dataset.eventId;
+                    this.recordPunchIn(eventId);
+                });
+            });
+        } else {
+            quickPunchesEl.innerHTML = `
+                <div style="text-align: center; padding: 2rem; color: var(--gray-600);">
+                    <p>No pinned events yet!</p>
+                    <p style="margin-top: 0.5rem;">
+                        <button
+                            onclick="app.switchView('events')"
+                            style="
+                                background: var(--primary-color);
+                                color: white;
+                                border: none;
+                                padding: 0.5rem 1rem;
+                                border-radius: var(--border-radius);
+                                cursor: pointer;
+                            "
+                        >Create your first event</button>
+                    </p>
+                </div>
+            `;
+        }
+
+        // Recent activity
+        const recentPunchIns = this.punchIns
+            .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
+            .slice(0, 10);
+
+        if (recentPunchIns.length > 0) {
+            recentActivityEl.innerHTML = `
+                <h3 style="margin: 2rem 0 1rem 0; font-size: 1.1rem;">Recent Activity</h3>
+                <div style="space-y: 0.5rem;">
+                    ${recentPunchIns.map(punch => {
+                        const event = this.events.find(e => e.id === punch.eventId);
+                        const date = new Date(punch.timestamp);
+                        return `
+                            <div style="
+                                padding: 0.75rem;
+                                background: white;
+                                border-radius: var(--border-radius);
+                                border-left: 4px solid ${event ? event.color : '#ccc'};
+                                box-shadow: var(--shadow);
+                                margin-bottom: 0.5rem;
+                            ">
+                                <div style="font-weight: 500;">${event ? event.name : 'Unknown Event'}</div>
+                                <div style="font-size: 0.9rem; color: var(--gray-600);">
+                                    ${date.toLocaleDateString()} at ${date.toLocaleTimeString()}
+                                    ${punch.notes ? ` • ${punch.notes}` : ''}
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        } else {
+            recentActivityEl.innerHTML = '';
+        }
     }
 
     renderEvents() {
@@ -307,6 +416,49 @@ class PunchInApp {
         return this.punchIns.filter(punch => {
             return new Date(punch.timestamp) >= startOfMonth;
         });
+    }
+
+    recordPunchIn(eventId, notes = '') {
+        const event = this.events.find(e => e.id === eventId);
+        if (!event) {
+            alert('Event not found!');
+            return;
+        }
+
+        const punchIn = new PunchIn(eventId, notes);
+        this.punchIns.push(punchIn);
+
+        if (this.storage.savePunchIns(this.punchIns)) {
+            // Show success feedback
+            this.showNotification(`Punched in to ${event.name}!`, 'success');
+            this.render(); // Refresh the view
+        } else {
+            alert('Failed to save punch-in. Storage may be full.');
+        }
+    }
+
+    showNotification(message, type = 'info') {
+        const notification = document.createElement('div');
+        notification.style.cssText = `
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            background: ${type === 'success' ? 'var(--success-color)' : 'var(--primary-color)'};
+            color: white;
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-lg);
+            z-index: 1000;
+            animation: slideIn 0.3s ease-out;
+        `;
+        notification.textContent = message;
+
+        document.body.appendChild(notification);
+
+        setTimeout(() => {
+            notification.style.animation = 'slideOut 0.3s ease-in forwards';
+            setTimeout(() => notification.remove(), 300);
+        }, 2000);
     }
 }
 
