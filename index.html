@@ -3624,8 +3624,8 @@ class PunchInApp {
             // All events selected or no events - hide indicator
             indicator.textContent = '';
         } else {
-            // Show count of active filters
-            indicator.textContent = selectedEvents.toString();
+            // Show count of filtered events (events NOT selected)
+            indicator.textContent = (totalEvents - selectedEvents).toString();
         }
     }
 
