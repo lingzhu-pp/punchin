@@ -2256,6 +2256,9 @@ class PunchInApp {
         this.events = this.events.filter(e => e.id !== eventId);
         this.punchIns = this.punchIns.filter(p => p.eventId !== eventId);
 
+        // Remove deleted event from filter
+        this.calendarEventFilter.delete(eventId);
+
         if (this.storage.saveEvents(this.events) && this.storage.savePunchIns(this.punchIns)) {
             this.showToast('Event deleted successfully', 'success');
             this.renderEventsList();
@@ -3373,6 +3376,22 @@ class PunchInApp {
             return true;
         });
 
+        // Validate filter state - remove invalid event IDs
+        const validEventIds = new Set(this.events.map(e => e.id));
+        const invalidFilterIds = [...this.calendarEventFilter].filter(id => !validEventIds.has(id));
+        if (invalidFilterIds.length > 0) {
+            invalidFilterIds.forEach(id => this.calendarEventFilter.delete(id));
+            console.warn('Removed invalid event IDs from filter:', invalidFilterIds);
+            hasErrors = true;
+        }
+
+        // Ensure filter has at least some events if events exist
+        if (this.events.length > 0 && this.calendarEventFilter.size === 0) {
+            this.calendarEventFilter = new Set(this.events.map(e => e.id));
+            console.warn('Reset empty filter to include all events');
+            hasErrors = true;
+        }
+
         if (hasErrors) {
             this.storage.saveEvents(this.events);
             this.storage.savePunchIns(this.punchIns);
@@ -3662,14 +3681,19 @@ class PunchInApp {
         const eventsList = document.getElementById('filterEventsList');
         if (!eventsList) return;
 
+        if (this.events.length === 0) {
+            eventsList.innerHTML = '<p style="text-align: center; color: var(--gray-600); padding: 1rem;">No events available to filter</p>';
+            return;
+        }
+
         eventsList.innerHTML = this.events.map(event => `
             <div class="filter-event-item">
                 <label>
                     <input type="checkbox"
                            ${this.calendarEventFilter.has(event.id) ? 'checked' : ''}
                            onchange="app.toggleEventFilter('${event.id}')">
-                    <span class="filter-event-color" style="background-color: ${event.color}"></span>
-                    <span class="filter-event-name">${event.name}</span>
+                    <span class="event-color" style="background-color: ${event.color}"></span>
+                    <span class="event-name">${event.name}</span>
                 </label>
             </div>
         `).join('');
