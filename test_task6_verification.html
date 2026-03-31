@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task 6 Verification - Event Filter Toggle Logic</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .test-result {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+        .success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        .error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        .info {
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+        }
+        button {
+            margin: 5px;
+            padding: 8px 16px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .current-state {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🧪 Task 6 Verification: Event Filter Toggle Logic</h1>
+
+        <div class="info">
+            <h3>Testing Requirements:</h3>
+            <ul>
+                <li>toggleEventFilter adds/removes events from filter Set</li>
+                <li>updateFilterIndicator shows count when some events filtered</li>
+                <li>selectAllEvents selects all events</li>
+                <li>clearAllEvents deselects all events</li>
+                <li>Methods refresh displays correctly</li>
+            </ul>
+        </div>
+
+        <div id="testResults"></div>
+
+        <h3>Manual Test Controls:</h3>
+        <button onclick="runAutomatedTests()">🏃 Run Automated Tests</button>
+        <button onclick="openMainApp()">🔗 Open Main App</button>
+
+        <div class="current-state">
+            <div id="currentState">Click "Run Automated Tests" to see filter state...</div>
+        </div>
+
+        <h3>Expected Behavior:</h3>
+        <ul>
+            <li>Filter indicator shows number when some events filtered, empty when all selected</li>
+            <li>Toggle properly adds/removes events from Set</li>
+            <li>Select All adds all events to filter</li>
+            <li>Clear All removes all events from filter</li>
+            <li>No JavaScript errors during operations</li>
+        </ul>
+    </div>
+
+    <script>
+        // Mock PunchInApp for testing
+        class TestPunchInApp {
+            constructor() {
+                this.events = [
+                    { id: 'event1', name: 'Morning Standup', color: '#4CAF50' },
+                    { id: 'event2', name: 'Code Review', color: '#2196F3' },
+                    { id: 'event3', name: 'Team Meeting', color: '#FF9800' }
+                ];
+                this.calendarEventFilter = new Set(this.events.map(e => e.id)); // Start with all selected
+                this.renderCallCount = 0;
+            }
+
+            // Copy the exact methods from the main implementation
+            toggleEventFilter(eventId) {
+                if (this.calendarEventFilter.has(eventId)) {
+                    this.calendarEventFilter.delete(eventId);
+                } else {
+                    this.calendarEventFilter.add(eventId);
+                }
+                this.renderCalendar();
+                this.updateFilterIndicator();
+            }
+
+            updateFilterIndicator() {
+                const indicator = document.getElementById('mockFilterIndicator');
+                if (!indicator) return;
+
+                const totalEvents = this.events.length;
+                const selectedEvents = this.calendarEventFilter.size;
+
+                if (selectedEvents === totalEvents || totalEvents === 0) {
+                    indicator.textContent = '';
+                } else {
+                    indicator.textContent = selectedEvents.toString();
+                }
+            }
+
+            selectAllEvents() {
+                this.calendarEventFilter = new Set(this.events.map(e => e.id));
+                this.renderFilterSidebar();
+                this.renderCalendar();
+                this.updateFilterIndicator();
+            }
+
+            clearAllEvents() {
+                this.calendarEventFilter = new Set();
+                this.renderFilterSidebar();
+                this.renderCalendar();
+                this.updateFilterIndicator();
+            }
+
+            // Mock methods for testing
+            renderCalendar() {
+                this.renderCallCount++;
+                console.log('Calendar rendered');
+            }
+
+            renderFilterSidebar() {
+                console.log('Filter sidebar rendered');
+            }
+        }
+
+        let testApp;
+        let testResults = [];
+
+        function addTestResult(test, result, details = '') {
+            testResults.push({test, result, details});
+            updateTestDisplay();
+        }
+
+        function updateTestDisplay() {
+            const container = document.getElementById('testResults');
+            container.innerHTML = testResults.map(({test, result, details}) => {
+                const className = result ? 'success' : 'error';
+                const icon = result ? '✅' : '❌';
+                return `<div class="test-result ${className}">
+                    ${icon} ${test}${details ? `<br><small>${details}</small>` : ''}
+                </div>`;
+            }).join('');
+        }
+
+        function updateCurrentState() {
+            const state = document.getElementById('currentState');
+            const indicator = document.getElementById('mockFilterIndicator');
+            state.innerHTML = `
+                <strong>Filter State:</strong><br>
+                - Events in filter: ${Array.from(testApp.calendarEventFilter).join(', ')}<br>
+                - Filter size: ${testApp.calendarEventFilter.size} / ${testApp.events.length}<br>
+                - Indicator text: "${indicator ? indicator.textContent : 'N/A'}"<br>
+                - Render call count: ${testApp.renderCallCount}
+            `;
+        }
+
+        function runAutomatedTests() {
+            testResults = [];
+            testApp = new TestPunchInApp();
+
+            // Add mock filter indicator
+            const indicator = document.createElement('span');
+            indicator.id = 'mockFilterIndicator';
+            document.body.appendChild(indicator);
+
+            try {
+                // Test 1: Initial state (all events selected)
+                testApp.updateFilterIndicator();
+                const allSelectedIndicator = indicator.textContent;
+                addTestResult('Initial state - all events selected', allSelectedIndicator === '',
+                    `Expected empty indicator, got: "${allSelectedIndicator}"`);
+
+                // Test 2: Toggle event filter (remove one)
+                const initialSize = testApp.calendarEventFilter.size;
+                testApp.toggleEventFilter('event1');
+                const afterToggleSize = testApp.calendarEventFilter.size;
+                addTestResult('Toggle removes event from filter',
+                    afterToggleSize === initialSize - 1 && !testApp.calendarEventFilter.has('event1'),
+                    `Size changed from ${initialSize} to ${afterToggleSize}`);
+
+                // Test 3: Filter indicator shows count
+                const partialIndicator = indicator.textContent;
+                addTestResult('Filter indicator shows count when partial',
+                    partialIndicator === '2',
+                    `Expected "2", got: "${partialIndicator}"`);
+
+                // Test 4: Toggle event filter (add back)
+                testApp.toggleEventFilter('event1');
+                const reAddedSize = testApp.calendarEventFilter.size;
+                addTestResult('Toggle adds event back to filter',
+                    reAddedSize === 3 && testApp.calendarEventFilter.has('event1'),
+                    `Size is ${reAddedSize}, has event1: ${testApp.calendarEventFilter.has('event1')}`);
+
+                // Test 5: Clear all events
+                testApp.clearAllEvents();
+                const afterClearSize = testApp.calendarEventFilter.size;
+                const clearIndicator = indicator.textContent;
+                addTestResult('Clear all removes all events',
+                    afterClearSize === 0,
+                    `Filter size: ${afterClearSize}`);
+
+                // Test 6: Select all events
+                testApp.selectAllEvents();
+                const afterSelectSize = testApp.calendarEventFilter.size;
+                const selectIndicator = indicator.textContent;
+                addTestResult('Select all adds all events',
+                    afterSelectSize === 3,
+                    `Filter size: ${afterSelectSize}`);
+
+                // Test 7: Indicator empty when all selected
+                addTestResult('Filter indicator empty when all selected',
+                    selectIndicator === '',
+                    `Expected empty, got: "${selectIndicator}"`);
+
+                // Test 8: Render methods called
+                addTestResult('Calendar render method called during operations',
+                    testApp.renderCallCount > 0,
+                    `Render called ${testApp.renderCallCount} times`);
+
+                updateCurrentState();
+
+            } catch (error) {
+                addTestResult('Exception during testing', false, error.message);
+            } finally {
+                // Clean up
+                if (indicator && indicator.parentNode) {
+                    indicator.parentNode.removeChild(indicator);
+                }
+            }
+        }
+
+        function openMainApp() {
+            window.open('index.html', '_blank');
+        }
+
+        // Auto-run tests when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            setTimeout(runAutomatedTests, 500);
+        });
+    </script>
+</body>
+</html>

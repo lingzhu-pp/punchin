@@ -3604,7 +3604,43 @@ class PunchInApp {
 
     // Add this after the renderFilterSidebar method
     toggleEventFilter(eventId) {
-        console.log(`Toggle event filter for: ${eventId} - method will be implemented in Task 6`);
+        if (this.calendarEventFilter.has(eventId)) {
+            this.calendarEventFilter.delete(eventId);
+        } else {
+            this.calendarEventFilter.add(eventId);
+        }
+        this.renderCalendar(); // Refresh calendar display
+        this.updateFilterIndicator();
+    }
+
+    updateFilterIndicator() {
+        const indicator = document.getElementById('filterIndicator');
+        if (!indicator) return;
+
+        const totalEvents = this.events.length;
+        const selectedEvents = this.calendarEventFilter.size;
+
+        if (selectedEvents === totalEvents || totalEvents === 0) {
+            // All events selected or no events - hide indicator
+            indicator.textContent = '';
+        } else {
+            // Show count of active filters
+            indicator.textContent = selectedEvents.toString();
+        }
+    }
+
+    selectAllEvents() {
+        this.calendarEventFilter = new Set(this.events.map(e => e.id));
+        this.renderFilterSidebar();
+        this.renderCalendar();
+        this.updateFilterIndicator();
+    }
+
+    clearAllEvents() {
+        this.calendarEventFilter = new Set();
+        this.renderFilterSidebar();
+        this.renderCalendar();
+        this.updateFilterIndicator();
     }
 }
 
