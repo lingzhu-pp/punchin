@@ -982,6 +982,17 @@
             transform: translateY(-1px);
         }
 
+        .filtered-event {
+            border-left-color: var(--accent-color);
+            border-left-width: 4px;
+            background: rgba(139, 92, 246, 0.05);
+        }
+
+        .unfiltered-event {
+            opacity: 0.6;
+            border-left-color: var(--gray-300);
+        }
+
         .add-punch-in-section {
             border-top: 2px solid var(--gray-100);
             padding-top: 1.5rem;
@@ -2649,10 +2660,11 @@ class PunchInApp {
             const time = new Date(punchIn.timestamp).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
 
             return `
-                <div class="punch-in-item">
+                <div class="punch-in-item ${this.calendarEventFilter.has(punchIn.eventId) ? 'filtered-event' : 'unfiltered-event'}">
                     <div class="punch-in-info">
                         <div class="event-name" style="color: ${event ? event.color : 'var(--gray-600)'};">
                             ${event ? event.name : 'Unknown Event'}
+                            ${!this.calendarEventFilter.has(punchIn.eventId) ? ' (filtered out)' : ''}
                         </div>
                         <div class="punch-in-time">${time}</div>
                         ${punchIn.notes ? `<div class="punch-in-notes">${punchIn.notes}</div>` : ''}
