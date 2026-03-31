@@ -607,6 +607,146 @@
             display: none;
         }
 
+        /* Filter Sidebar Styles */
+        .filter-sidebar {
+            position: fixed;
+            top: 0;
+            right: -350px;
+            width: 350px;
+            height: 100vh;
+            background: white;
+            border-left: 1px solid var(--gray-200);
+            box-shadow: -2px 0 10px rgba(0, 0, 0, 0.1);
+            z-index: 1500;
+            transition: right 0.3s ease;
+            overflow-y: auto;
+        }
+
+        .filter-sidebar.visible {
+            right: 0;
+        }
+
+        .filter-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            border-bottom: 1px solid var(--gray-200);
+            background: var(--gray-50);
+        }
+
+        .filter-header h3 {
+            margin: 0;
+            color: var(--gray-800);
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .filter-sidebar .close-btn {
+            background: var(--danger-color);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .filter-sidebar .close-btn:hover {
+            background: #c53030;
+            transform: scale(1.1);
+        }
+
+        .filter-actions {
+            display: flex;
+            gap: 0.5rem;
+            padding: 1rem;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .filter-actions button {
+            flex: 1;
+            padding: 0.5rem;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .filter-actions button:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
+        .filter-actions button:first-child {
+            background: var(--success-color);
+        }
+
+        .filter-actions button:first-child:hover {
+            background: #15803d;
+        }
+
+        .filter-events-list {
+            padding: 1rem;
+        }
+
+        .filter-event-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            margin-bottom: 0.5rem;
+            border-radius: var(--border-radius);
+            background: var(--gray-50);
+            border: 1px solid var(--gray-200);
+            transition: all 0.2s;
+        }
+
+        .filter-event-item:hover {
+            background: white;
+            border-color: var(--gray-300);
+            box-shadow: var(--shadow);
+        }
+
+        .filter-event-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .filter-event-info {
+            flex: 1;
+        }
+
+        .filter-event-name {
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .filter-event-tags {
+            font-size: 0.8rem;
+            color: var(--gray-600);
+        }
+
+        .filter-event-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            border: 2px solid white;
+            box-shadow: 0 0 0 1px var(--gray-300);
+        }
+
         .month-nav span {
             font-weight: 600;
             min-width: 150px;
@@ -2726,6 +2866,19 @@ class PunchInApp {
                         <div class="calendar-header-day">Sat</div>
                     </div>
                     <div id="calendar-days-container" style="display: grid; grid-template-columns: repeat(7, 1fr);">
+                    </div>
+                </div>
+                <div id="calendarFilterSidebar" class="filter-sidebar">
+                    <div class="filter-header">
+                        <h3>Filter Events</h3>
+                        <button class="close-btn" onclick="app.toggleFilterSidebar()">×</button>
+                    </div>
+                    <div class="filter-actions">
+                        <button onclick="app.selectAllEvents()">Select All</button>
+                        <button onclick="app.clearAllEvents()">Clear All</button>
+                    </div>
+                    <div id="filterEventsList" class="filter-events-list">
+                        <!-- Event checkboxes generated dynamically -->
                     </div>
                 </div>
                 <div class="calendar-day-detail" id="dayDetailPanel">
