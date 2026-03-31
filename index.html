@@ -1334,6 +1334,11 @@
             .filter-sidebar {
                 width: 100vw;
                 left: 0;
+                right: -100vw; /* Proper off-screen positioning for mobile */
+            }
+
+            .filter-sidebar.visible {
+                right: 0; /* Show sidebar from right when visible */
             }
 
             .filter-toggle-btn {
@@ -1354,11 +1359,13 @@
             .filter-event-item label {
                 padding: 0.75rem 0.5rem;
                 font-size: 0.9rem;
+                min-height: 44px; /* Touch target optimization */
             }
 
             .filter-actions button {
                 padding: 0.75rem 0.5rem;
                 font-size: 0.9rem;
+                min-height: 44px; /* Touch target optimization */
             }
 
             .filter-header h3 {
