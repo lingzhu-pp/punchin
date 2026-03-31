@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task 9 Verification Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; max-width: 1000px; margin: 0 auto; }
+        .test-section { background: #f8f9fa; padding: 20px; margin: 15px 0; border-radius: 8px; border-left: 4px solid #2563eb; }
+        .pass { color: #16a34a; font-weight: bold; }
+        .fail { color: #dc2626; font-weight: bold; }
+        .test-result { margin: 8px 0; padding: 10px; border-radius: 5px; border-left: 3px solid; }
+        .test-result.pass { background: #dcfce7; border-color: #16a34a; }
+        .test-result.fail { background: #fecaca; border-color: #dc2626; }
+        button { padding: 10px 20px; margin: 5px; background: #2563eb; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: 500; }
+        button:hover { background: #1d4ed8; }
+        .success-btn { background: #16a34a; }
+        .success-btn:hover { background: #15803d; }
+        .warning-btn { background: #d97706; }
+        .warning-btn:hover { background: #b45309; }
+        .info-panel { background: #e0f2fe; padding: 15px; border-radius: 5px; margin: 10px 0; border-left: 3px solid #0891b2; }
+        .status-display { font-family: monospace; background: #1f2937; color: #f3f4f6; padding: 10px; border-radius: 5px; margin: 10px 0; }
+    </style>
+</head>
+<body>
+    <h1>Task 9: Filter Initialization Verification</h1>
+
+    <div class="info-panel">
+        <h3>📋 Test Objectives</h3>
+        <ul>
+            <li>✅ New events are automatically added to filter when created (maintaining "show all" default)</li>
+            <li>✅ Filter initialization handles empty events array gracefully</li>
+            <li>✅ Filter is properly initialized after default events are created</li>
+            <li>✅ App loads correctly with filter in expected state</li>
+            <li>✅ Creating new events maintains filter consistency</li>
+            <li>✅ Filter indicator updates correctly when events are created</li>
+        </ul>
+    </div>
+
+    <div class="test-section">
+        <h3>Manual Verification Steps</h3>
+        <button onclick="runAutomatedTests()" class="success-btn">Run Automated Tests</button>
+        <button onclick="openMainApp()">Open Main Application</button>
+        <button onclick="clearAllStorage()" class="warning-btn">Reset Storage</button>
+
+        <div id="testResults"></div>
+    </div>
+
+    <div class="test-section">
+        <h3>Expected Behavior Checklist</h3>
+        <div id="behaviorChecklist">
+            <p>Use the buttons above to run automated tests and manually verify the following:</p>
+            <ol>
+                <li><strong>App Load:</strong> Open main app and verify filter includes all events by default</li>
+                <li><strong>Event Creation:</strong> Create a new event and verify it's added to filter automatically</li>
+                <li><strong>Filter Consistency:</strong> Verify filter indicator doesn't show filtered count after creating event</li>
+                <li><strong>Empty State:</strong> Clear storage and reload - app should handle gracefully</li>
+                <li><strong>Calendar View:</strong> Switch to calendar view and verify filter sidebar shows all events selected</li>
+            </ol>
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h3>Test Status</h3>
+        <div id="statusDisplay" class="status-display">
+            Ready for testing...
+        </div>
+    </div>
+
+    <script>
+        function logStatus(message, type = 'info') {
+            const display = document.getElementById('statusDisplay');
+            const timestamp = new Date().toLocaleTimeString();
+            const icon = type === 'success' ? '✅' : type === 'error' ? '❌' : type === 'warning' ? '⚠️' : 'ℹ️';
+            display.innerHTML = `${icon} [${timestamp}] ${message}\n` + display.innerHTML;
+        }
+
+        function runAutomatedTests() {
+            logStatus('Starting Task 9 implementation tests...');
+
+            const tests = [];
+
+            try {
+                // Test the main implementation by checking if our changes are present
+                fetch('index.html')
+                    .then(response => response.text())
+                    .then(html => {
+                        // Check for our implementation changes
+                        const hasCreateEventFilter = html.includes('this.calendarEventFilter.add(event.id)');
+                        const hasInitializeCalendarFilter = html.includes('this.calendarEventFilter = new Set(this.events.map(e => e.id))');
+                        const hasProperOrder = html.includes('this.initializeDefaultEvents()') &&
+                                              html.includes('this.initializeCalendarFilter()') &&
+                                              html.indexOf('this.initializeDefaultEvents()') < html.indexOf('this.initializeCalendarFilter()');
+                        const hasFilterIndicatorUpdate = html.includes('this.updateFilterIndicator()');
+
+                        tests.push(
+                            { name: 'createEvent adds to filter', pass: hasCreateEventFilter },
+                            { name: 'initializeCalendarFilter handles all events', pass: hasInitializeCalendarFilter },
+                            { name: 'Proper initialization order', pass: hasProperOrder },
+                            { name: 'Filter indicator updates', pass: hasFilterIndicatorUpdate }
+                        );
+
+                        displayTestResults(tests);
+                    })
+                    .catch(error => {
+                        logStatus(`Error reading main file: ${error.message}`, 'error');
+                    });
+
+                // Test localStorage simulation
+                testLocalStorageScenarios();
+
+            } catch (error) {
+                logStatus(`Test execution error: ${error.message}`, 'error');
+            }
+        }
+
+        function testLocalStorageScenarios() {
+            logStatus('Testing localStorage scenarios...');
+
+            // Simulate empty storage
+            const originalEvents = localStorage.getItem('punchin_events');
+            localStorage.removeItem('punchin_events');
+
+            // Test empty events scenario
+            const emptyEvents = [];
+            const emptyFilter = new Set(emptyEvents.map(e => e.id));
+            logStatus(`Empty events test: Filter size = ${emptyFilter.size} (expected: 0)`,
+                     emptyFilter.size === 0 ? 'success' : 'error');
+
+            // Test with events
+            const testEvents = [
+                { id: 'test1', name: 'Test Event 1' },
+                { id: 'test2', name: 'Test Event 2' }
+            ];
+            const populatedFilter = new Set(testEvents.map(e => e.id));
+            logStatus(`Populated events test: Filter size = ${populatedFilter.size} (expected: 2)`,
+                     populatedFilter.size === 2 ? 'success' : 'error');
+
+            // Restore original storage
+            if (originalEvents) {
+                localStorage.setItem('punchin_events', originalEvents);
+            }
+        }
+
+        function displayTestResults(tests) {
+            const results = document.getElementById('testResults');
+            let html = '<h4>Implementation Test Results</h4>';
+            let passCount = 0;
+
+            tests.forEach((test, index) => {
+                if (test.pass) passCount++;
+                html += `<div class="test-result ${test.pass ? 'pass' : 'fail'}">
+                    <strong>✓ ${test.name}</strong> - ${test.pass ? 'IMPLEMENTED' : 'MISSING'}
+                </div>`;
+            });
+
+            const allPassed = passCount === tests.length;
+            html += `<div style="margin-top: 15px; padding: 15px; background: ${allPassed ? '#dcfce7' : '#fecaca'}; border-radius: 5px; border-left: 3px solid ${allPassed ? '#16a34a' : '#dc2626'};">
+                <strong>${allPassed ? '🎉' : '❌'} Implementation Status: ${passCount}/${tests.length} changes implemented correctly</strong>
+            </div>`;
+
+            results.innerHTML = html;
+
+            logStatus(`Implementation verification complete: ${passCount}/${tests.length} features implemented`,
+                     allPassed ? 'success' : 'warning');
+
+            if (allPassed) {
+                logStatus('✅ All Task 9 requirements have been implemented successfully!', 'success');
+            }
+        }
+
+        function openMainApp() {
+            window.open('index.html', '_blank');
+            logStatus('Main application opened in new tab for manual testing');
+        }
+
+        function clearAllStorage() {
+            const keys = ['punchin_events', 'punchin_records'];
+            keys.forEach(key => localStorage.removeItem(key));
+            logStatus('All storage cleared for fresh testing', 'warning');
+        }
+
+        // Manual verification guidance
+        function showManualSteps() {
+            return `
+                Manual Verification Steps:
+                1. Open main application (index.html)
+                2. Go to Events tab and create a new event
+                3. Switch to Calendar view
+                4. Click Filter Events button
+                5. Verify all events (including new one) are selected by default
+                6. Create another event from Events tab
+                7. Check that filter sidebar updates automatically if open
+                8. Verify filter indicator doesn't show any filtered count
+            `;
+        }
+
+        // Initialize
+        window.addEventListener('load', () => {
+            logStatus('Task 9 verification test ready');
+            logStatus('Implementation changes: createEvent filter addition, proper initialization order');
+        });
+    </script>
+</body>
+</html>

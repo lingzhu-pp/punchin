@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Filter Indicator Fix Test</title>
+</head>
+<body>
+    <h1>Filter Indicator Fix Test</h1>
+
+    <p><strong>Test Scenario:</strong></p>
+    <ul>
+        <li>Total events: 4 (Unicorn Reading, DC Class, Office Day, Housekeeper)</li>
+        <li>When 3 events are selected, indicator should show: <strong>1</strong> (filtered out)</li>
+        <li>When 2 events are selected, indicator should show: <strong>2</strong> (filtered out)</li>
+        <li>When all events are selected, indicator should be: <strong>empty</strong></li>
+    </ul>
+
+    <p><strong>Verification Steps:</strong></p>
+    <ol>
+        <li>Open index.html in browser</li>
+        <li>Navigate to Calendar view</li>
+        <li>Click the "Filter Events" button</li>
+        <li>Uncheck one event - indicator should show "1"</li>
+        <li>Uncheck another event - indicator should show "2"</li>
+        <li>Check all events again - indicator should disappear</li>
+    </ol>
+
+    <p><strong>Expected Behavior After Fix:</strong></p>
+    <ul>
+        <li>✅ Indicator shows count of filtered OUT events (totalEvents - selectedEvents)</li>
+        <li>✅ User sees "2 events filtered out" instead of "3 events selected"</li>
+        <li>✅ Focuses on analytics purpose - what's being excluded from view</li>
+        <li>✅ Matches filtering mindset (reducing data to focus on specific events)</li>
+    </ul>
+
+    <p><strong>Code Change Made:</strong></p>
+    <pre><code>
+// OLD CODE (showing selected events):
+indicator.textContent = selectedEvents.toString();
+
+// NEW CODE (showing filtered out events):
+indicator.textContent = (totalEvents - selectedEvents).toString();
+    </code></pre>
+
+    <script>
+        console.log('Filter indicator fix test page loaded');
+        console.log('Please open index.html and test the filter indicator manually');
+    </script>
+</body>
+</html>

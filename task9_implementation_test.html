@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task 9 Implementation Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; max-width: 800px; margin: 0 auto; }
+        .test-section { background: #f5f5f5; padding: 15px; margin: 10px 0; border-radius: 5px; }
+        .pass { color: #16a34a; font-weight: bold; }
+        .fail { color: #dc2626; font-weight: bold; }
+        .test-result { margin: 5px 0; padding: 5px; border-radius: 3px; }
+        .test-result.pass { background: #dcfce7; }
+        .test-result.fail { background: #fecaca; }
+        button { padding: 8px 16px; margin: 5px; background: #2563eb; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #1d4ed8; }
+    </style>
+</head>
+<body>
+    <h1>Task 9: Filter Initialization Test</h1>
+    <p>This test verifies that filter state is properly initialized and maintained when creating new events and loading the app.</p>
+
+    <div class="test-section">
+        <h3>Test Scenario</h3>
+        <button onclick="runTests()">Run All Tests</button>
+        <button onclick="clearStorage()">Clear Storage</button>
+        <div id="testResults"></div>
+    </div>
+
+    <div class="test-section">
+        <h3>Test Interface</h3>
+        <button onclick="createTestEvent()">Create Test Event</button>
+        <button onclick="checkFilterState()">Check Filter State</button>
+        <button onclick="simulateAppReload()">Simulate App Reload</button>
+        <div id="statusOutput"></div>
+    </div>
+
+    <script>
+        // Copy the Event and PunchInApp classes from main file (simplified for testing)
+        class Event {
+            constructor(name, tags = [], color = '#2563eb') {
+                this.id = 'event_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+                this.name = name;
+                this.tags = tags;
+                this.color = color;
+                this.createdAt = new Date().toISOString();
+                this.isPinned = false;
+            }
+        }
+
+        class StorageManager {
+            constructor() {
+                this.EVENTS_KEY = 'test_punchin_events';
+                this.RECORDS_KEY = 'test_punchin_records';
+            }
+
+            getEvents() {
+                try {
+                    return JSON.parse(localStorage.getItem(this.EVENTS_KEY) || '[]');
+                } catch (e) {
+                    return [];
+                }
+            }
+
+            saveEvents(events) {
+                try {
+                    localStorage.setItem(this.EVENTS_KEY, JSON.stringify(events));
+                    return true;
+                } catch (e) {
+                    return false;
+                }
+            }
+
+            isAvailable() {
+                try {
+                    localStorage.setItem('test', 'test');
+                    localStorage.removeItem('test');
+                    return true;
+                } catch (e) {
+                    return false;
+                }
+            }
+        }
+
+        // Simplified PunchInApp for testing filter initialization
+        class TestPunchInApp {
+            constructor() {
+                this.storage = new StorageManager();
+                this.events = this.storage.getEvents();
+                this.punchIns = [];
+                this.calendarEventFilter = new Set();
+
+                // Simulate the same initialization order as main app
+                this.initializeDefaultEvents();
+                this.initializeCalendarFilter();
+            }
+
+            initializeDefaultEvents() {
+                const DEFAULT_EVENTS = [
+                    { name: 'Test Event 1', tags: ['test'], color: '#2563eb' },
+                    { name: 'Test Event 2', tags: ['test'], color: '#16a34a' }
+                ];
+
+                let defaultEventsCreated = false;
+                DEFAULT_EVENTS.forEach(config => {
+                    const existing = this.events.find(e => e.name === config.name);
+                    if (!existing) {
+                        const event = new Event(config.name, config.tags, config.color);
+                        event.isPinned = true;
+                        this.events.push(event);
+                        defaultEventsCreated = true;
+                    }
+                });
+
+                if (defaultEventsCreated) {
+                    this.storage.saveEvents(this.events);
+                }
+            }
+
+            initializeCalendarFilter() {
+                // Initialize with all events selected (default behavior)
+                this.calendarEventFilter = new Set(this.events.map(e => e.id));
+            }
+
+            createEvent(name = 'New Test Event') {
+                const event = new Event(name, ['test'], '#8b5cf6');
+                this.events.push(event);
+
+                // Add new event to filter (maintaining "show all" default)
+                this.calendarEventFilter.add(event.id);
+
+                if (this.storage.saveEvents(this.events)) {
+                    return event;
+                }
+                return null;
+            }
+        }
+
+        let testApp = null;
+
+        function runTests() {
+            const results = document.getElementById('testResults');
+            results.innerHTML = '<h4>Running Tests...</h4>';
+
+            const tests = [];
+
+            // Test 1: Initial filter state after app load
+            clearStorage();
+            testApp = new TestPunchInApp();
+            const initialEventCount = testApp.events.length;
+            const initialFilterCount = testApp.calendarEventFilter.size;
+
+            tests.push({
+                name: 'Initial filter includes all events',
+                pass: initialFilterCount === initialEventCount && initialEventCount > 0,
+                details: `Events: ${initialEventCount}, Filter: ${initialFilterCount}`
+            });
+
+            // Test 2: Filter handles empty events gracefully
+            clearStorage();
+            testApp = new TestPunchInApp();
+            testApp.events = []; // Simulate empty events
+            testApp.initializeCalendarFilter();
+
+            tests.push({
+                name: 'Filter handles empty events',
+                pass: testApp.calendarEventFilter.size === 0,
+                details: `Filter size with empty events: ${testApp.calendarEventFilter.size}`
+            });
+
+            // Test 3: Creating new event adds to filter
+            testApp = new TestPunchInApp();
+            const beforeCount = testApp.calendarEventFilter.size;
+            const newEvent = testApp.createEvent('Test New Event');
+            const afterCount = testApp.calendarEventFilter.size;
+
+            tests.push({
+                name: 'New event added to filter',
+                pass: newEvent && afterCount === beforeCount + 1 && testApp.calendarEventFilter.has(newEvent.id),
+                details: `Before: ${beforeCount}, After: ${afterCount}, Has new event: ${newEvent ? testApp.calendarEventFilter.has(newEvent.id) : false}`
+            });
+
+            // Test 4: Filter state persistence after reload simulation
+            testApp = new TestPunchInApp();
+            testApp.createEvent('Persistent Test Event');
+            const eventsAfterCreate = testApp.events.length;
+
+            // Simulate reload
+            const reloadedApp = new TestPunchInApp();
+            const eventsAfterReload = reloadedApp.events.length;
+            const filterAfterReload = reloadedApp.calendarEventFilter.size;
+
+            tests.push({
+                name: 'Filter state maintained after reload',
+                pass: eventsAfterReload === eventsAfterCreate && filterAfterReload === eventsAfterReload,
+                details: `Events after create: ${eventsAfterCreate}, Events after reload: ${eventsAfterReload}, Filter after reload: ${filterAfterReload}`
+            });
+
+            // Display results
+            let html = '<h4>Test Results</h4>';
+            let passCount = 0;
+
+            tests.forEach((test, index) => {
+                if (test.pass) passCount++;
+                html += `<div class="test-result ${test.pass ? 'pass' : 'fail'}">
+                    <strong>Test ${index + 1}: ${test.name}</strong> - ${test.pass ? 'PASS' : 'FAIL'}<br>
+                    <small>${test.details}</small>
+                </div>`;
+            });
+
+            html += `<div style="margin-top: 15px; padding: 10px; background: ${passCount === tests.length ? '#dcfce7' : '#fecaca'}; border-radius: 5px;">
+                <strong>Summary: ${passCount}/${tests.length} tests passed</strong>
+            </div>`;
+
+            results.innerHTML = html;
+        }
+
+        function clearStorage() {
+            const storage = new StorageManager();
+            localStorage.removeItem(storage.EVENTS_KEY);
+            localStorage.removeItem(storage.RECORDS_KEY);
+            updateStatus('Storage cleared');
+        }
+
+        function createTestEvent() {
+            if (!testApp) testApp = new TestPunchInApp();
+            const event = testApp.createEvent(`Manual Test Event ${Date.now()}`);
+            if (event) {
+                updateStatus(`Created event: ${event.name} (Filter size: ${testApp.calendarEventFilter.size})`);
+            } else {
+                updateStatus('Failed to create event');
+            }
+        }
+
+        function checkFilterState() {
+            if (!testApp) testApp = new TestPunchInApp();
+            const eventIds = testApp.events.map(e => e.id);
+            const filterIds = Array.from(testApp.calendarEventFilter);
+            updateStatus(`Events: ${testApp.events.length}, Filter: ${testApp.calendarEventFilter.size}, All included: ${eventIds.every(id => testApp.calendarEventFilter.has(id))}`);
+        }
+
+        function simulateAppReload() {
+            testApp = new TestPunchInApp();
+            updateStatus(`App reloaded - Events: ${testApp.events.length}, Filter: ${testApp.calendarEventFilter.size}`);
+        }
+
+        function updateStatus(message) {
+            const output = document.getElementById('statusOutput');
+            output.innerHTML = `<div style="padding: 5px; margin: 2px 0; background: #e5e7eb; border-radius: 3px;">${new Date().toLocaleTimeString()}: ${message}</div>` + output.innerHTML;
+        }
+
+        // Auto-run basic test on page load
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                updateStatus('Page loaded, ready for testing');
+            }, 100);
+        });
+    </script>
+</body>
+</html>

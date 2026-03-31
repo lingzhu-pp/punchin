@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task 8 - Day Detail Filtering Test</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 20px;
+            background: #f9fafb;
+        }
+        .test-section {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        .test-title {
+            color: #1f2937;
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        .test-instructions {
+            background: #eff6ff;
+            padding: 15px;
+            border-left: 4px solid #2563eb;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        .test-step {
+            margin: 10px 0;
+            padding: 8px 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .test-step:last-child {
+            border-bottom: none;
+        }
+        .status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            margin-left: 10px;
+        }
+        .pass { background: #dcfce7; color: #166534; }
+        .fail { background: #fecaca; color: #991b1b; }
+        .pending { background: #fef3c7; color: #92400e; }
+        .app-link {
+            background: #8b5cf6;
+            color: white;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 6px;
+            display: inline-block;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>Task 8: Day Detail Panel Filter Context Test</h1>
+
+    <div class="test-instructions">
+        <strong>Test Objective:</strong> Verify that the day detail panel shows ALL events but highlights filtered ones with accent color and dims unfiltered events.
+        <br><br>
+        <a href="index.html" class="app-link" target="_blank">Open Main App</a>
+    </div>
+
+    <div class="test-section">
+        <div class="test-title">Setup Instructions</div>
+        <div class="test-step">1. Open the main app and create several events with different colors</div>
+        <div class="test-step">2. Add multiple punch-ins for the same day with different events</div>
+        <div class="test-step">3. Go to Calendar View</div>
+        <div class="test-step">4. Open the filter sidebar and filter out some events (uncheck them)</div>
+        <div class="test-step">5. Click on a day that has both filtered and unfiltered punch-ins</div>
+    </div>
+
+    <div class="test-section">
+        <div class="test-title">Visual Verification Tests</div>
+
+        <div class="test-step">
+            <strong>Test 1:</strong> Filtered events are highlighted
+            <span class="status pending" id="test1">PENDING</span>
+            <div style="margin-top: 8px; color: #6b7280;">
+                ✓ Filtered events should have purple accent color left border (4px width)<br>
+                ✓ Filtered events should have light purple background tint<br>
+                ✓ Event names should NOT show "(filtered out)" text
+            </div>
+        </div>
+
+        <div class="test-step">
+            <strong>Test 2:</strong> Unfiltered events are dimmed
+            <span class="status pending" id="test2">PENDING</span>
+            <div style="margin-top: 8px; color: #6b7280;">
+                ✓ Unfiltered events should have 0.6 opacity (dimmed)<br>
+                ✓ Unfiltered events should have gray left border<br>
+                ✓ Event names should show "(filtered out)" text
+            </div>
+        </div>
+
+        <div class="test-step">
+            <strong>Test 3:</strong> All events are visible
+            <span class="status pending" id="test3">PENDING</span>
+            <div style="margin-top: 8px; color: #6b7280;">
+                ✓ Day detail panel shows ALL punch-ins regardless of filter state<br>
+                ✓ This is different from calendar view which only shows filtered events
+            </div>
+        </div>
+
+        <div class="test-step">
+            <strong>Test 4:</strong> Filter state consistency
+            <span class="status pending" id="test4">PENDING</span>
+            <div style="margin-top: 8px; color: #6b7280;">
+                ✓ Toggling filters in sidebar immediately updates day panel highlighting<br>
+                ✓ Visual state matches the filter sidebar checkboxes
+            </div>
+        </div>
+
+        <div class="test-step">
+            <strong>Test 5:</strong> Existing functionality preserved
+            <span class="status pending" id="test5">PENDING</span>
+            <div style="margin-top: 8px; color: #6b7280;">
+                ✓ Edit and Delete buttons still work on all events<br>
+                ✓ Time stamps and notes display correctly<br>
+                ✓ Event colors are preserved
+            </div>
+        </div>
+    </div>
+
+    <div class="test-section">
+        <div class="test-title">Expected CSS Classes</div>
+        <div style="margin: 10px 0;">
+            When you inspect elements in the day detail panel, you should see:
+        </div>
+        <div class="test-step">
+            <strong>Filtered events:</strong>
+            <code style="background: #f3f4f6; padding: 2px 6px; border-radius: 3px;">
+                &lt;div class="punch-in-item filtered-event"&gt;
+            </code>
+        </div>
+        <div class="test-step">
+            <strong>Unfiltered events:</strong>
+            <code style="background: #f3f4f6; padding: 2px 6px; border-radius: 3px;">
+                &lt;div class="punch-in-item unfiltered-event"&gt;
+            </code>
+        </div>
+    </div>
+
+    <div class="test-section">
+        <div class="test-title">Manual Test Results</div>
+        <div style="margin: 10px 0; color: #6b7280;">
+            Click the buttons below to mark each test as Pass or Fail based on your manual testing:
+        </div>
+
+        <div class="test-step">
+            Test 1 - Filtered Events Highlighted:
+            <button onclick="markTest('test1', 'pass')">Pass</button>
+            <button onclick="markTest('test1', 'fail')">Fail</button>
+        </div>
+
+        <div class="test-step">
+            Test 2 - Unfiltered Events Dimmed:
+            <button onclick="markTest('test2', 'pass')">Pass</button>
+            <button onclick="markTest('test2', 'fail')">Fail</button>
+        </div>
+
+        <div class="test-step">
+            Test 3 - All Events Visible:
+            <button onclick="markTest('test3', 'pass')">Pass</button>
+            <button onclick="markTest('test3', 'fail')">Fail</button>
+        </div>
+
+        <div class="test-step">
+            Test 4 - Filter State Consistency:
+            <button onclick="markTest('test4', 'pass')">Pass</button>
+            <button onclick="markTest('test4', 'fail')">Fail</button>
+        </div>
+
+        <div class="test-step">
+            Test 5 - Existing Functionality:
+            <button onclick="markTest('test5', 'pass')">Pass</button>
+            <button onclick="markTest('test5', 'fail')">Fail</button>
+        </div>
+    </div>
+
+    <script>
+        function markTest(testId, result) {
+            const element = document.getElementById(testId);
+            element.className = `status ${result}`;
+            element.textContent = result.toUpperCase();
+
+            // Store result in localStorage
+            localStorage.setItem(`task8_${testId}`, result);
+        }
+
+        // Restore previous test results
+        ['test1', 'test2', 'test3', 'test4', 'test5'].forEach(testId => {
+            const saved = localStorage.getItem(`task8_${testId}`);
+            if (saved) {
+                markTest(testId, saved);
+            }
+        });
+    </script>
+</body>
+</html>

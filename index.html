@@ -2159,8 +2159,18 @@ class PunchInApp {
 
         this.events.push(event);
 
+        // Add new event to filter (maintaining "show all" default)
+        this.calendarEventFilter.add(event.id);
+
         if (this.storage.saveEvents(this.events)) {
             this.showToast('Event created successfully!', 'success');
+
+            // Update filter indicator and sidebar if needed
+            this.updateFilterIndicator();
+            if (this.sidebarVisible) {
+                this.renderFilterSidebar();
+            }
+
             document.getElementById('event-form').reset();
             document.getElementById('event-color').value = '#2563eb';
             document.querySelectorAll('.color-option').forEach(btn => {
