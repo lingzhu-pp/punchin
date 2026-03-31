@@ -3570,9 +3570,36 @@ class PunchInApp {
         }
     }
 
-    // Calendar Filter System - Placeholder method for Task 2 compliance
+    // Calendar Filter System - Task 5: Toggle functionality
     toggleFilterSidebar() {
-        console.log('Filter sidebar toggle - method will be implemented in Task 5');
+        this.sidebarVisible = !this.sidebarVisible;
+        const sidebar = document.getElementById('calendarFilterSidebar');
+
+        if (!sidebar) return;
+
+        if (this.sidebarVisible) {
+            sidebar.classList.add('visible');
+            this.renderFilterSidebar();
+        } else {
+            sidebar.classList.remove('visible');
+        }
+    }
+
+    renderFilterSidebar() {
+        const eventsList = document.getElementById('filterEventsList');
+        if (!eventsList) return;
+
+        eventsList.innerHTML = this.events.map(event => `
+            <div class="filter-event-item">
+                <label>
+                    <input type="checkbox"
+                           ${this.calendarEventFilter.has(event.id) ? 'checked' : ''}
+                           onchange="app.toggleEventFilter('${event.id}')">
+                    <span class="filter-event-color" style="background-color: ${event.color}"></span>
+                    <span class="filter-event-name">${event.name}</span>
+                </label>
+            </div>
+        `).join('');
     }
 }
 

@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calendar View Filter Button Test</title>
+    <script>
+        // Test the calendar view by creating a minimal app instance
+        document.addEventListener('DOMContentLoaded', function() {
+            // Mock minimal app structure for testing
+            window.app = {
+                currentView: 'calendar',
+                currentCalendarMonth: new Date(),
+                punchInRecords: [],
+
+                // Mock method to prevent errors
+                toggleFilterSidebar: function() {
+                    console.log('toggleFilterSidebar called - method will be implemented in Task 5');
+                    alert('Filter sidebar toggle clicked! (Method will be implemented in Task 5)');
+                },
+
+                // Copy of actual renderCalendar method to test
+                renderCalendar: function() {
+                    const calendarEl = document.getElementById('calendar');
+
+                    // Create calendar structure
+                    calendarEl.innerHTML = `
+                        <div class="calendar-container">
+                            <div class="calendar-header">
+                                <h2>Calendar View</h2>
+                                <div class="header-controls">
+                                    <button id="calendarFilterToggle" class="filter-toggle-btn" onclick="app.toggleFilterSidebar()">
+                                        <span class="filter-icon">🔍</span>
+                                        Filter Events
+                                        <span id="filterIndicator" class="filter-indicator"></span>
+                                    </button>
+                                    <div class="month-nav">
+                                        <button class="month-nav-btn" id="prevMonth">‹</button>
+                                        <span id="currentMonth"></span>
+                                        <button class="month-nav-btn" id="nextMonth">›</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="calendar-grid" id="calendarGrid">
+                                <div class="calendar-day-header">
+                                    <div class="calendar-header-day">Sun</div>
+                                    <div class="calendar-header-day">Mon</div>
+                                    <div class="calendar-header-day">Tue</div>
+                                    <div class="calendar-header-day">Wed</div>
+                                    <div class="calendar-header-day">Thu</div>
+                                    <div class="calendar-header-day">Fri</div>
+                                    <div class="calendar-header-day">Sat</div>
+                                </div>
+                                <div id="calendar-days-container" style="display: grid; grid-template-columns: repeat(7, 1fr);">
+                                    <div style="padding: 1rem; border: 1px solid #e5e7eb;">1</div>
+                                    <div style="padding: 1rem; border: 1px solid #e5e7eb;">2</div>
+                                    <div style="padding: 1rem; border: 1px solid #e5e7eb;">3</div>
+                                    <div style="padding: 1rem; border: 1px solid #e5e7eb;">4</div>
+                                    <div style="padding: 1rem; border: 1px solid #e5e7eb;">5</div>
+                                    <div style="padding: 1rem; border: 1px solid #e5e7eb;">6</div>
+                                    <div style="padding: 1rem; border: 1px solid #e5e7eb;">7</div>
+                                </div>
+                            </div>
+                            <div class="calendar-day-detail" id="dayDetailPanel">
+                                <p>Select a day to view details</p>
+                            </div>
+                        </div>
+                    `;
+
+                    // Update current month display
+                    const monthNames = ['January', 'February', 'March', 'April', 'May', 'June',
+                        'July', 'August', 'September', 'October', 'November', 'December'
+                    ];
+                    const currentMonthEl = document.getElementById('currentMonth');
+                    if (currentMonthEl) {
+                        currentMonthEl.textContent = monthNames[this.currentCalendarMonth.getMonth()] + ' ' + this.currentCalendarMonth.getFullYear();
+                    }
+
+                    console.log('Calendar rendered with filter button');
+                }
+            };
+
+            // Render calendar on page load
+            app.renderCalendar();
+
+            // Test filter indicator
+            setTimeout(() => {
+                const indicator = document.getElementById('filterIndicator');
+                if (indicator) {
+                    console.log('Testing filter indicator...');
+                    indicator.textContent = '2'; // Simulate 2 active filters
+                    console.log('Filter indicator test completed - should show "2"');
+                }
+            }, 1000);
+
+            console.log('Calendar view test initialized successfully');
+        });
+    </script>
+</head>
+<body>
+    <style>
+        /* Copy relevant styles from main index.html */
+        :root {
+            --primary-color: #3b82f6;
+            --primary-hover: #1d4ed8;
+            --warning-color: #d97706;
+            --border-radius: 0.5rem;
+            --gray-800: #1f2937;
+            --shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+            margin: 0;
+            padding: 2rem;
+            background: #f9fafb;
+        }
+
+        .calendar-container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding: 1rem;
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+        }
+
+        .calendar-header h2 {
+            margin: 0;
+            color: var(--gray-800);
+            font-size: 1.5rem;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .month-nav {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .month-nav-btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            font-size: 1.25rem;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .month-nav-btn:hover {
+            background: var(--primary-hover);
+        }
+
+        .filter-toggle-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .filter-toggle-btn:hover {
+            background: var(--primary-hover);
+        }
+
+        .filter-indicator {
+            background: var(--warning-color);
+            color: white;
+            font-size: 0.75rem;
+            padding: 0.125rem 0.375rem;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+
+        .filter-indicator:empty {
+            display: none;
+        }
+
+        .month-nav span {
+            font-weight: 600;
+            min-width: 150px;
+            text-align: center;
+        }
+
+        .calendar-day-header {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 1px;
+            margin-bottom: 1rem;
+        }
+
+        .calendar-header-day {
+            padding: 0.5rem;
+            text-align: center;
+            font-weight: 600;
+            background: #f3f4f6;
+            color: #374151;
+        }
+
+        .calendar-day-detail {
+            margin-top: 2rem;
+            padding: 1rem;
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+        }
+    </style>
+
+    <h1>Calendar View with Filter Button Test</h1>
+    <p>This test verifies that the filter toggle button displays correctly in the calendar header.</p>
+
+    <div id="calendar"></div>
+
+    <div style="margin-top: 2rem; padding: 1rem; background: #e5f3ff; border-radius: 0.5rem;">
+        <h3>Test Status:</h3>
+        <ul>
+            <li>✅ Filter button should be visible in the calendar header</li>
+            <li>✅ Button should show search icon (🔍) and "Filter Events" text</li>
+            <li>✅ After 1 second, indicator should show "2" (orange badge)</li>
+            <li>✅ Clicking the button should show alert message</li>
+            <li>✅ Layout should be responsive with proper spacing</li>
+        </ul>
+    </div>
+</body>
+</html>

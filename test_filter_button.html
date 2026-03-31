@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Filter Toggle Button</title>
+    <style>
+        :root {
+            --primary-color: #3b82f6;
+            --primary-hover: #1d4ed8;
+            --warning-color: #d97706;
+            --border-radius: 0.5rem;
+            --gray-800: #1f2937;
+            --shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+            margin: 2rem;
+            background: #f9fafb;
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding: 1rem;
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+        }
+
+        .calendar-header h2 {
+            margin: 0;
+            color: var(--gray-800);
+            font-size: 1.5rem;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .month-nav {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .month-nav-btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            font-size: 1.25rem;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .month-nav-btn:hover {
+            background: var(--primary-hover);
+        }
+
+        .filter-toggle-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .filter-toggle-btn:hover {
+            background: var(--primary-hover);
+        }
+
+        .filter-indicator {
+            background: var(--warning-color);
+            color: white;
+            font-size: 0.75rem;
+            padding: 0.125rem 0.375rem;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+
+        .filter-indicator:empty {
+            display: none;
+        }
+
+        .month-nav span {
+            font-weight: 600;
+            min-width: 150px;
+            text-align: center;
+        }
+
+        .test-section {
+            margin-bottom: 2rem;
+        }
+    </style>
+</head>
+<body>
+    <h1>Filter Toggle Button Test</h1>
+
+    <div class="test-section">
+        <h3>Normal State (No Active Filters)</h3>
+        <div class="calendar-header">
+            <h2>Calendar View</h2>
+            <div class="header-controls">
+                <button id="calendarFilterToggle" class="filter-toggle-btn" onclick="testToggle()">
+                    <span class="filter-icon">🔍</span>
+                    Filter Events
+                    <span id="filterIndicator" class="filter-indicator"></span>
+                </button>
+                <div class="month-nav">
+                    <button class="month-nav-btn">‹</button>
+                    <span>March 2026</span>
+                    <button class="month-nav-btn">›</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h3>Active Filters State</h3>
+        <div class="calendar-header">
+            <h2>Calendar View</h2>
+            <div class="header-controls">
+                <button id="calendarFilterToggle2" class="filter-toggle-btn">
+                    <span class="filter-icon">🔍</span>
+                    Filter Events
+                    <span class="filter-indicator">3</span>
+                </button>
+                <div class="month-nav">
+                    <button class="month-nav-btn">‹</button>
+                    <span>March 2026</span>
+                    <button class="month-nav-btn">›</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function testToggle() {
+            const indicator = document.getElementById('filterIndicator');
+            if (indicator.textContent === '') {
+                indicator.textContent = '2';
+                console.log('Filter indicator activated with 2 active filters');
+            } else {
+                indicator.textContent = '';
+                console.log('Filter indicator cleared');
+            }
+        }
+
+        console.log('Filter button test loaded successfully');
+        console.log('Click the first filter button to test the indicator toggle');
+    </script>
+</body>
+</html>

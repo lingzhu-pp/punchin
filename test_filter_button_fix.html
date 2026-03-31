@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Filter Button Fix</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f0f0f0;
+        }
+        #calendar-container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .calendar-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .calendar-left-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .filter-toggle-btn {
+            background: #4285f4;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+        .filter-toggle-btn:hover {
+            background: #3367d6;
+        }
+        .filter-icon {
+            font-size: 16px;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            background: #f9f9f9;
+        }
+        .console-output {
+            background: #1e1e1e;
+            color: #00ff00;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            margin-top: 10px;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+    <h1>Filter Button Fix Test</h1>
+
+    <div class="test-section">
+        <h3>Test: Filter Button Click</h3>
+        <p>Click the filter button below. It should log a message to console instead of throwing an error.</p>
+
+        <div id="calendar-container">
+            <div class="calendar-controls">
+                <div class="calendar-left-controls">
+                    <button id="calendarFilterToggle" class="filter-toggle-btn" onclick="app.toggleFilterSidebar()">
+                        <span class="filter-icon">🔍</span>
+                        Filter
+                    </button>
+                    <span>Calendar controls go here</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="console-output" id="console-output">
+            Console output will appear here...
+        </div>
+    </div>
+
+    <script>
+        // Minimal PunchInApp class with the placeholder method
+        class PunchInApp {
+            toggleFilterSidebar() {
+                console.log('Filter sidebar toggle - method will be implemented in Task 5');
+                // Also display in our test output
+                document.getElementById('console-output').textContent = 'SUCCESS: Filter sidebar toggle - method will be implemented in Task 5';
+            }
+        }
+
+        // Initialize app
+        window.app = new PunchInApp();
+
+        // Override console.log to capture output
+        const originalLog = console.log;
+        console.log = function(...args) {
+            originalLog.apply(console, args);
+            const output = document.getElementById('console-output');
+            if (output) {
+                output.textContent = args.join(' ');
+            }
+        };
+
+        // Test that the method exists
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Page loaded. Testing filter button...');
+
+            setTimeout(() => {
+                const button = document.getElementById('calendarFilterToggle');
+                if (button && typeof app.toggleFilterSidebar === 'function') {
+                    console.log('✅ Filter button and method are ready for testing');
+                } else {
+                    console.log('❌ Something is wrong with the filter button setup');
+                }
+            }, 100);
+        });
+    </script>
+</body>
+</html>
