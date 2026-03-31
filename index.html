@@ -1328,6 +1328,43 @@
                 font-size: 0.9rem;
             }
         }
+
+        /* Filter Sidebar Mobile Styles */
+        @media (max-width: 768px) {
+            .filter-sidebar {
+                width: 100vw;
+                left: 0;
+            }
+
+            .filter-toggle-btn {
+                padding: 0.5rem;
+                font-size: 0.8rem;
+            }
+
+            .filter-toggle-btn span:not(.filter-icon):not(.filter-indicator) {
+                display: none; /* Hide "Filter Events" text on mobile */
+            }
+
+            .header-controls {
+                gap: 0.5rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .filter-event-item label {
+                padding: 0.75rem 0.5rem;
+                font-size: 0.9rem;
+            }
+
+            .filter-actions button {
+                padding: 0.75rem 0.5rem;
+                font-size: 0.9rem;
+            }
+
+            .filter-header h3 {
+                font-size: 1.1rem;
+            }
+        }
     </style>
 </head>
 <body>
