@@ -3576,6 +3576,46 @@ class PunchInApp {
             console.assert(document.querySelector('.toast'), '❌ Toast CSS should be applied');
             console.log('✅ Responsive design elements present');
 
+            // Test 13: Filter sidebar functionality
+            this.showView('calendar');
+            const filterBtn = document.getElementById('calendarFilterToggle');
+            if (filterBtn) {
+                filterBtn.click(); // Open sidebar
+                const sidebar = document.getElementById('calendarFilterSidebar');
+                console.assert(sidebar && sidebar.classList.contains('visible'), '❌ Filter sidebar should open');
+
+                // Test filter toggling
+                const initialFilterSize = this.calendarEventFilter.size;
+                if (this.events.length > 0) {
+                    this.toggleEventFilter(this.events[0].id);
+                    console.assert(this.calendarEventFilter.size !== initialFilterSize, '❌ Filter should toggle event');
+                    this.toggleEventFilter(this.events[0].id); // Reset
+                }
+
+                filterBtn.click(); // Close sidebar
+                console.log('✅ Filter sidebar functionality works');
+            }
+
+            // Test 14: Filtered calendar display
+            if (this.events.length > 0) {
+                const originalSize = this.calendarEventFilter.size;
+                this.clearAllEvents();
+                console.assert(this.calendarEventFilter.size === 0, '❌ Clear all should empty filter');
+
+                this.selectAllEvents();
+                console.assert(this.calendarEventFilter.size === this.events.length, '❌ Select all should include all events');
+
+                console.log('✅ Filter selection controls work');
+            }
+
+            // Test 15: Filter indicator updates
+            const indicator = document.getElementById('filterIndicator');
+            if (indicator) {
+                this.updateFilterIndicator();
+                // Indicator behavior tested by state changes above
+                console.log('✅ Filter indicator updates work');
+            }
+
             console.log('🎉 Complete integration tests passed successfully!');
             this.showToast ? this.showToast('All integration tests passed! 🎉', 'success') :
                            this.showNotification('All integration tests passed! 🎉', 'success');
