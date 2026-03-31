@@ -2512,6 +2512,13 @@ class PunchInApp {
         });
     }
 
+    getFilteredPunchInsForDate(date) {
+        const allPunchIns = this.getPunchInsForDate(date);
+        return allPunchIns.filter(punchIn =>
+            this.calendarEventFilter.has(punchIn.eventId)
+        );
+    }
+
     updateCalendarHeader() {
         const monthNames = [
             'January', 'February', 'March', 'April', 'May', 'June',
@@ -2576,13 +2583,13 @@ class PunchInApp {
         const eventsContainer = document.createElement('div');
         eventsContainer.className = 'calendar-day-events';
 
-        // Add punch-in indicators
-        const punchIns = this.getPunchInsForDate(date);
+        // Add punch-in indicators using filtered punch-ins
+        const punchIns = this.getFilteredPunchInsForDate(date);
         if (punchIns.length > 0) {
             const indicator = document.createElement('div');
             indicator.className = 'punch-indicator';
             indicator.textContent = punchIns.length.toString();
-            indicator.title = `${punchIns.length} punch-in${punchIns.length > 1 ? 's' : ''} on this day`;
+            indicator.title = `${punchIns.length} filtered punch-in${punchIns.length > 1 ? 's' : ''} on this day`;
             eventsContainer.appendChild(indicator);
         }
 
